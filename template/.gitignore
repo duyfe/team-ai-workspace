@@ -1,0 +1,19 @@
+.DS_Store
+# install.sh backups of files replaced in a project checkout
+/backups/
+# share.sh background log
+/.share.log
+# AI-generated snapshot, rebuilt per machine by /{{PREFIX}}-status update (avoids merge conflicts between devs)
+/overlay/.ai/PROJECT-STATUS.md
+/overlay/.ai/PROJECT-STATUS-SUMMARY.md
+# Heavy run output (screenshots, raw logs); summaries in runs/<name>/*.md are committed
+/overlay/.ai/tasks/*/runs/*/qa/
+/overlay/.ai/reports/**/raw/
+# Local secrets: never commit
+.env
+.env.*
+.envrc
+# Templates without secrets stay committable
+!.env.example
+!.env.sample
+!.env.template

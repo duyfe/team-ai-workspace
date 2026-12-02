@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# ai-workspace: record each commit of {{CODE_REPO}} in the task's log
+#   overlay/.ai/tasks/{{TRACK}}/log/<TASK>.md
+# Task ID comes from (first match): commit trailer "Task: A-6" → "[A-6]" in the subject
+# → branch suffix "feature/<area>-A-6". No match → log/_no-task.md.
+# Never fails the commit.
+set -u
+
+WS="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+TRACK="{{TRACK}}"
+LOGDIR="$WS/overlay/.ai/tasks/$TRACK/log"
+PROGRESS="$WS/overlay/.ai/tasks/$TRACK/progress.md"
+GITDIR="$(git rev-parse --git-dir 2>/dev/null)" || exit 0
+
+# Skip while rebasing / cherry-picking (commits are replayed, not new work)
+[[ -d "$GITDIR/rebase-merge" || -d "$GITDIR/rebase-apply" || -f "$GITDIR/CHERRY_PICK_HEAD" ]] && exit 0
+
+subject="$(git log -1 --format=%s)"
+[[ "$subject" == Merge* ]] && exit 0
+hash="$(git log -1 --format=%h)"
+author="$(git config user.name || git log -1 --format=%an)"
+branch="$(git branch --show-current 2>/dev/null)"
+files="$(git diff-tree --no-commit-id --name-only -r HEAD | wc -l | tr -d ' ')"
+when="$(date '+%Y-%m-%d %H:%M')"
+
+# Task ID: letters/digits, a dash, a number, optional lowercase suffix (A-6, W0-2, F-1a, BE-1)
+re='([A-Za-z][A-Za-z0-9]*-[0-9]+[a-z]?)'
+task="$(git log -1 --format='%(trailers:key=Task,valueonly)' | head -1 | tr -d '[:space:]')"
+[[ -z "$task" && "$subject" =~ \[$re\] ]] && task="${BASH_REMATCH[1]}"
+[[ -z "$task" && "$branch" =~ -$re$ ]] && task="${BASH_REMATCH[1]}"
+task="$(printf '%s' "$task" | tr '[:lower:]' '[:upper:]')"
+# Keep suffix letters lowercase (F-1A → F-1a) to match progress.md IDs
+[[ "$task" =~ ^(.*-[0-9]+)([A-Z])$ ]] && task="${BASH_REMATCH[1]}$(printf '%s' "${BASH_REMATCH[2]}" | tr '[:upper:]' '[:lower:]')"
+name="${task:-_no-task}"
+
+# progress.md §2 row: | ID | Task | Status | Owner · PR | Evidence / remaining |
+col() { printf '%s' "$1" | awk -F'|' -v c="$2" '{gsub(/^ +| +$/,"",$c); print $c}'; }
+
+mkdir -p "$LOGDIR" || exit 0
+log="$LOGDIR/$name.md"
+if [[ ! -f "$log" ]]; then
+  title=""; state="⬜"
+  if [[ -n "$task" && -f "$PROGRESS" ]]; then
+    row="$(grep -m1 -E "^\| $task \|" "$PROGRESS" || true)"
+    title="$(col "$row" 3)"; state="$(col "$row" 4)"
+  fi
+  {
+    echo "# ${task:-Commits without a task ID} — ${title:-…}"
+    echo
+    echo "> Owner: $author · Status: ${state:-⬜} (source of truth: \`progress.md\`)"
+    echo "> Commits are logged by the hook. Notes: the owner or the AI adds them under \"Notes\" (newest first)."
+    echo
+    echo "## Notes"
+    echo
+    echo "## Commits"
+    echo
+    echo "| Time | Who | Commit | Subject | Files | Branch |"
+    echo "|---|---|---|---|---:|---|"
+  } > "$log"
+fi
+safe_subject="$(printf '%s' "$subject" | sed 's/|/\\|/g')"
+echo "| $when | $author | \`$hash\` | $safe_subject | $files | \`$branch\` |" >> "$log"
+
+[[ -z "$task" ]] && echo "ai-workspace: commit has no task ID — add [A-6] to the message or name the branch feature/<area>-<task-id>" >&2
+
+# Claim check: warn when the task row in progress.md is not claimed by the committer
+# (two devs on one task → duplicated work). Warning only.
+TEAM="$WS/overlay/.ai/TEAM.md"
+if [[ -n "$task" && -f "$PROGRESS" && -f "$TEAM" ]]; then
+  row="$(grep -m1 -E "^\| $task \|" "$PROGRESS" || true)"
+  # TEAM.md row: | Name | `alias`, `alias` | ... → Name of the committer
+  me="$(grep -m1 -F "\`$author\`" "$TEAM" | awk -F'|' '{gsub(/^ +| +$/,"",$2); print $2}')"
+  if [[ -n "$row" && -n "$me" ]]; then
+    state="$(col "$row" 4)"; owner="$(col "$row" 5)"
+    hint="(progress.md on this machine; run the workspace scripts/share.sh if it may be stale)"
+    if [[ "$state" == "✅" ]]; then
+      echo "ai-workspace: ⚠ $task is already ✅ in progress.md — is this new work? $hint" >&2
+    elif [[ -z "$owner" || "$owner" == "—" ]]; then
+      echo "ai-workspace: ⚠ $task has no owner — put '$me' on the $task row (progress.md §2) and share so nobody duplicates it $hint" >&2
+    elif [[ "$owner" != *"$me"* ]]; then
+      echo "ai-workspace: ⚠ $task is assigned to '$owner', not $me — check before continuing to avoid duplicate work $hint" >&2
+    fi
+  fi
+fi
+exit 0

@@ -1,0 +1,45 @@
+# 06 — Command reference
+
+`<ws>` = the `{{WS_NAME}}` folder, `<repo>` = the `{{CODE_REPO}}` folder (default `<ws>/../{{CODE_REPO}}`).
+
+## Commands in Claude Code
+
+| Command | Open in | What it does |
+|---|---|---|
+| `/{{PREFIX}}-status` | repo or workspace | Answers for the asker's role (read-only) |
+| `/{{PREFIX}}-status <question>` | repo or workspace | Specific question: "how far is A-6?", "what is waiting for the client?" |
+| `/{{PREFIX}}-status update` | repo or workspace | Rewrites `PROJECT-STATUS.md` (full) + `PROJECT-STATUS-SUMMARY.md` (preloaded summary) from plan, progress, logs, reports |
+| `/{{PREFIX}}-status report` | repo or workspace | Weekly report (table by person), saved as `.ai/reports/weekly/<year>-W<week>.md`; plus a draft in the client's language on request (not saved) |
+| `/{{PREFIX}}-status note <TASK> <text>` | repo or workspace | Adds a status note at the top of `log/<TASK>.md`; `→ <name>:` leaves a reminder for someone |
+| `/{{PREFIX}}-report [--dry-run] [--date YYYY-MM-DD]` | repo or workspace | End of day: note per task, `progress.md` (if status changed), `status/<name>.md`, facts, `PROJECT-STATUS.md` + summary, weekly report (Fridays), prints the daily report + pending push commands (never pushes) |
+| "use the code-reviewer agent to review the diff" | repo | Reviews the diff against `.ai/rules.md` (report only) |
+
+## Workspace scripts
+
+| Command | Options | What it does |
+|---|---|---|
+| `<ws>/install.sh [repo]` | `--dry-run`, `--no-hooks` | Links `.ai`, `CLAUDE.md`, `AGENTS.md`; inserts hooks; copies agents / skills. Old files → `<ws>/backups/` |
+| `<ws>/scripts/sync.sh [repo]` | — | Copies agents / skills workspace → repo (removes the ones the workspace dropped) |
+| `<ws>/scripts/sync.sh --check [repo]` | — | Lists drift, exit 1 if any |
+| `<ws>/scripts/sync.sh collect [repo]` | — | Copies agents / skills edited in the repo back to the workspace |
+| `<ws>/scripts/share.sh [repo]` | `--quiet` | Registers the merge driver → commits `.ai/` → pull --rebase → push → syncs agents / skills |
+| `<ws>/scripts/merge-table-rows.py` | called by git | Row-level merge for `progress.md`, `plan.md` |
+| `<ws>/scripts/doctor.sh [repo]` | — | Installation check (read-only) |
+| `.ai/scripts/gen-codebase-map.sh <dir> <depth>` | from the code repo root | Writes the directory tree into `codebase-map.md` |
+
+## Git hooks (in `<repo>/.git/hooks/`)
+
+| Hook | What it does | Blocks git? |
+|---|---|---|
+| `post-commit` | Appends a row to `log/<TASK>.md`; warns about task ownership | No |
+| `pre-push` | Runs `share.sh` in the background, log in `<ws>/.share.log` | No |
+
+## Conventions
+
+Not repeated here — see the source:
+
+| Item | Source |
+|---|---|
+| Branches, commits (task ID, no AI trailers), PRs | `overlay/.ai/context/02-team/coding-conventions.md` |
+| Task status symbols (⬜ 🟡 ✅ ⛔ ❓) | Top of `overlay/.ai/tasks/{{TRACK}}/progress.md` ("How to update") |
+| Task note format, `facts.md` line | `overlay/.ai/TEAM.md` §5, skill `{{PREFIX}}-status` §5 |

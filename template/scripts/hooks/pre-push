@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# ai-workspace: when code is pushed, share the workspace (task logs, notes) in the background.
+# Never blocks or fails the code push. Output: <workspace>/.share.log
+WS="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+
+# Skip pushes made by share.sh itself (guards against a commit/push loop)
+[[ -n "${AI_WS_SHARING:-}" ]] && exit 0
+
+REPO="$(git rev-parse --show-toplevel 2>/dev/null)"
+# Git exports repo-local vars (GIT_DIR, ...) to hooks, e.g. when pushing from a linked worktree.
+# Clear them so share.sh's git commands run on the workspace repo, not on the code repo.
+unset $(git rev-parse --local-env-vars 2>/dev/null)
+( "$WS/scripts/share.sh" "$REPO" --quiet >>"$WS/.share.log" 2>&1 & ) >/dev/null 2>&1
+exit 0

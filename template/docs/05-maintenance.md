@@ -1,0 +1,84 @@
+# 05 — Maintaining the workspace
+
+Maintainer: <name>. Anyone can propose changes via a PR / MR to the workspace repo.
+
+## What to edit where
+
+| You want to change | Edit | Then |
+|---|---|---|
+| Documents for the AI (rules, context, playbooks, ADRs) | `overlay/.ai/...` (or `.ai/...` in the code repo — same file) | Commit the workspace |
+| An agent | `overlay/.claude/agents/<name>.md` | `scripts/sync.sh <repo>` → commit |
+| A skill | `overlay/.claude/skills/<name>/…` | `scripts/sync.sh <repo>` (also copies `{{PREFIX}}-status` to the workspace root) → commit |
+| Agent / skill edited by mistake in `{{CODE_REPO}}/.claude/` | — | `scripts/sync.sh collect <repo>` → review `git diff` → commit |
+| `CLAUDE.md`, `AGENTS.md` used in the code repo | `overlay/CLAUDE.md`, `overlay/AGENTS.md` | Commit (linked, no sync needed) |
+| `CLAUDE.md` when the workspace is opened directly | Root `CLAUDE.md` | Commit |
+| Scripts, hooks | `scripts/…` | Hooks: everyone reruns `install.sh` if paths / names change |
+| Project-specific checks in `doctor.sh` | The `# >>> project-specific checks` block | Commit |
+
+Edit scripts / skills / agents on a branch of the workspace and merge into `{{WS_BRANCH}}` (`share.sh` only auto-commits `overlay/.ai/` on `{{WS_BRANCH}}`).
+
+Convention for new documents in `.ai/`: frontmatter (`title`, `tags`, `updated`, `status`) + a `**TL;DR:**` line, then **one line** in `INDEX.md`. Superseded information → `status: superseded`, never deleted silently.
+
+### One source per topic
+
+Each rule / guide is written in full in **one** file; other files only point to it. To change a rule, edit its source, then `grep` its name to make sure no old copy remains.
+
+| Topic | Source for the AI (preloaded / skill) | Source for people |
+|---|---|---|
+| How the team works: claiming tasks, status, notes, facts, sharing, commits, secrets | `overlay/.ai/TEAM.md` §4–§5 | [02 — Dev guide](02-dev-guide.md), [04 — Status & sync](04-status-and-sync.md) |
+| Branch names | `overlay/AGENTS.md` "Branch naming" | `overlay/.ai/context/02-team/coding-conventions.md` |
+| Coding rules | `overlay/.ai/rules.md` | — (the AI follows it) |
+| Setup | — | [SETUP.md](../SETUP.md) |
+| Commands, scripts, options | the matching skill | [06 — Command reference](06-command-reference.md) |
+| Common errors | — | [07 — Troubleshooting](07-troubleshooting.md) |
+| Maintenance, schedule, releases | — | This file |
+
+### Keep the preloaded part small
+
+Every AI session (and subagent) re-reads the files `@import`ed by `CLAUDE.md` → every character there costs tokens in every session. Preloaded: `AGENTS.md`, `TEAM.md`, `STATUS.md` → `status/<name>.md`, `PROJECT-STATUS-SUMMARY.md`.
+
+| Preloaded file | Limit | Detail goes to |
+|---|---|---|
+| `AGENTS.md` | ~150 lines | `.ai/rules.md`, `context/` |
+| `TEAM.md` | ~150 lines | Files listed in `INDEX.md` |
+| `status/<name>.md` | 3 latest entries | `status/archive/<name>.md` |
+| `PROJECT-STATUS-SUMMARY.md` | ~2,000 characters, every member included | `PROJECT-STATUS.md` (not preloaded) |
+
+Do not add a new `@import` to `CLAUDE.md` for a file only one kind of work needs — let the AI look it up in `INDEX.md`. Measure: `cd overlay && cat CLAUDE.md AGENTS.md .ai/TEAM.md .ai/STATUS.md .ai/status/*.md .ai/PROJECT-STATUS-SUMMARY.md 2>/dev/null | wc -m`.
+
+## Adding project-specific skills / agents
+
+- Add: a file in `overlay/.claude/agents/` or a folder `overlay/.claude/skills/<name>/SKILL.md`, list it in `overlay/.ai/playbooks/README.md`, run `sync.sh`.
+- Prefix skill names with `{{PREFIX}}-` so they do not clash with personal skills / plugins.
+- Remove: delete it from `overlay/.claude/` (or move it to an `archive/` folder to keep it for reference); `sync.sh` deletes the copy in the repo thanks to its manifest.
+- Model: set `model:` in the agent frontmatter according to the team's policy (e.g. Sonnet by default, Opus for security reviews / hard planning).
+
+## Adding another task track
+
+The main track is `tasks/{{TRACK}}/`. For another track (sub-project, large change request): copy the `tasks/{{TRACK}}/` structure to `tasks/<new-track>/` and add it to `INDEX.md`. The hook only logs into the main track (`TRACK` in `scripts/hooks/post-commit`); to change the main track, edit that variable and the `{{TRACK}}` paths in the skills (`grep -rn "tasks/{{TRACK}}" overlay scripts`).
+
+## Releasing a new version to the team
+
+| Sharing via | What to do |
+|---|---|
+| Git (recommended) | Commit + push. Others get it on `share.sh` / code push; agents / skills are synced automatically |
+| Zip (temporary) | Zip the folder without `backups/`, `.git/`, `.share.log`, `runs/*/qa/`; ask recipients to send back their logs / notes before extracting over theirs |
+
+Before releasing: scan for secrets (`grep -rnIE "token|password|secret|AKIA|ghp_|glpat-" overlay`), run `doctor.sh` on your machine.
+
+## Maintenance schedule
+
+| How often | What |
+|---|---|
+| Weekly | Check `log/_no-task.md` — remind people to add task IDs; check `.share.log` for errors |
+| Start of month | Playbook `monthly-start.md`; update the month table in `plan.md` |
+| Month end | Fill actual MD; move stable lines from `memory/facts.md` into `context/` or `rules.md`; trim `status/<name>.md`; `.ai/scripts/gen-codebase-map.sh <dir> 3` (from the code repo root) |
+| After a technical decision | New ADR in `decisions/` + a line in `INDEX.md` |
+| When Claude Code changes features | Revisit ADR-0001 (copy vs link for agents / skills) |
+| Quarterly | Review `context/01-org/*`, `governance/*` |
+
+## Uninstalling from a machine
+
+1. Delete the 3 links in `{{CODE_REPO}}`: `.ai`, `CLAUDE.md`, `AGENTS.md`; restore older files from `{{WS_NAME}}/backups/<timestamp>/` if needed.
+2. Delete the files in `.claude/` listed in `.claude/.ai-workspace-manifest`.
+3. Open `.git/hooks/post-commit` and `.git/hooks/pre-push` and remove the block between `# >>> {{WS_NAME}}` and `# <<< {{WS_NAME}}`.

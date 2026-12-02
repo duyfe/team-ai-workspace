@@ -1,0 +1,54 @@
+# Project: {{CODE_REPO}}
+
+> Installed by the `{{WS_NAME}}` repo (symlink). Edit it in the workspace, not in `{{CODE_REPO}}`.
+> Shared by every AI tool that reads `AGENTS.md` (Claude Code loads it via `CLAUDE.md`). Keep it short: only what **every** coding task needs; detail lives in `.ai/`, look it up in `.ai/INDEX.md`.
+
+## Team AI workspace — finding and recording information
+
+**Read `.ai/TEAM.md` first** (preloaded in Claude Code): team, ways of working (§4), rules for finding / recording information, commits, secrets (§5). It is the only source of these rules — they are not repeated here.
+For coding: find where to change things in `.ai/context/03-project/codebase-map.md` before scanning the repo; known traps by tag → `grep "\[<tag>\]" .ai/memory/facts.md`.
+
+Branch naming (mandatory, also when an AI or tool creates the branch / worktree; overrides an agent's default branch convention):
+- `{{TRACK}}` tasks: `feature/<area>-<task-id>` from `{{BASE_BRANCH}}`, e.g. `feature/auth-A-6`. Other work: `fix/…`, `chore/…`. Source: `.ai/context/02-team/coding-conventions.md` "Git".
+- A tool picked a non-conforming name (e.g. worktree `claude/…`) → propose `git branch -m feature/<area>-<task-id>` before committing / opening a PR. If you still commit on it: add `[<task-id>]` at the end of the subject so the hook logs the task.
+
+Coding rules: `.ai/rules.md` (read before writing / reviewing code).
+
+---
+
+## Repo overview
+
+<!-- TODO: fill in. Keep it under ~60 lines. Example:
+```
+{{CODE_REPO}}/
+├── apps/web/        # Frontend (framework, version)
+├── apps/api/        # Backend
+├── packages/        # Shared code
+└── infra/           # IaC, CI
+```
+-->
+
+| Folder | Technology | Purpose | Notes |
+|---|---|---|---|
+| `…` | | | |
+
+## Mandatory rules (summary — full list in `.ai/rules.md`)
+
+- Comments in source code: English.
+- No secrets / tokens in code — use environment variables; never read / print `.env*` files.
+- <!-- TODO: the 5–10 most important rules of the project -->
+
+## Dev commands
+
+```bash
+# TODO: install, run, lint, test, build
+```
+
+## Document map
+
+| File | Content |
+|---|---|
+| `.ai/INDEX.md` | Index of every shared AI document |
+| `.ai/rules.md` | Detailed coding rules |
+| `.ai/tasks/{{TRACK}}/progress.md` | Status of every task — update it when a task moves |
+| `.ai/tasks/{{TRACK}}/plan.md` | Who does what each month, budget, milestones |

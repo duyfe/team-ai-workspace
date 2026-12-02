@@ -1,0 +1,18 @@
+# Append-only shared notes: on merge / rebase keep both sides' lines instead of
+# raising a conflict (built-in git "union" driver). Only for files where people add
+# lines and rarely edit existing ones. Never add progress.md here: union would keep
+# both the old and the new version of an edited task row.
+overlay/.ai/memory/facts.md merge=union
+overlay/.ai/tasks/*/log/*.md merge=union
+overlay/.ai/status/archive/*.md merge=union
+
+# Tables edited row by row by several people: merge per line, so two people changing
+# adjacent rows (A-2 / A-3) no longer conflict; the same row changed differently still
+# does. Driver: scripts/merge-table-rows.py, registered by scripts/share.sh. Where it is
+# not registered git falls back to its normal text merge.
+overlay/.ai/tasks/*/progress.md merge=table-rows
+overlay/.ai/tasks/*/plan.md merge=table-rows
+
+# Scripts must keep LF endings (Windows checkouts)
+*.sh text eol=lf
+scripts/hooks/* text eol=lf
