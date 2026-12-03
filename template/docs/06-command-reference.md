@@ -31,6 +31,8 @@
 | `<ws>/scripts/merge-table-rows.py` | called by git | Row-level merge for `progress.md`, `plan.md` |
 | `<ws>/scripts/doctor.sh [repo]` | — | Installation check (read-only) |
 | `.ai/scripts/gen-codebase-map.sh <dir> <depth>` | from the code repo root | Writes the directory tree into `codebase-map.md` |
+| `python3 .ai/scripts/flow.py archive [--keep-days 14] [--dry-run]` · `counts [--json]` | repo or workspace | Move finished task rows + logs to the archive · task counts incl. archived |
+| `python3 .ai/scripts/flow.py reopen <TASK> --by NAME --note …` | repo or workspace | Finished task → 🟡 (row + log back from the archive); refused for tasks of a done feature — `lifecycle.md` §5 |
 | `python3 .ai/scripts/flow.py new\|board\|show\|check\|gate\|doc\|drop` | repo or workspace (`overlay/.ai/…`) | Feature lifecycle — [08](08-feature-lifecycle.md) |
 
 ## Git hooks (in `<repo>/.git/hooks/`)

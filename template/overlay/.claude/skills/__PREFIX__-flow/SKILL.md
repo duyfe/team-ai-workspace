@@ -1,12 +1,12 @@
 ---
 name: {{PREFIX}}-flow
-description: Run the {{PROJECT}} feature lifecycle (00 Requirement → 01 Define → 02 Plan → 03 Build → 04 Test → 05 Review → 06 Ship → 07 Learn). Shows the board of every feature and its stage, what one feature still needs to pass its gate, which skill to run next, and records gate results (PASS / WAIVED / APPROVED / REJECTED) only when a named person decides. Use for "where is feature X", "what is next", "which features are blocked", "approve the plan of F012", "move F012 forward", "start a new feature".
-argument-hint: [F<NNN> | new "<title>" | approve F<NNN> | reject F<NNN> <reason> | board]
+description: For {{PROJECT}} feature lifecycle board and gates — where each feature is (00 Requirement → 07 Learn), what blocks a gate, next skill; records PASS / WAIVED / APPROVED / REJECTED only when a named person decides. Use for "where is F012", "approve the plan", "what's next".
+argument-hint: '[F<NNN> | new "<title>" | approve F<NNN> | reject F<NNN> <reason> | board]'
 ---
 
 # /{{PREFIX}}-flow $ARGUMENTS
 
-Process (read it once per session, it is the only source): `$AI/workflows/lifecycle.md`. Answer in the language the user writes in.
+Process source: `$AI/workflows/lifecycle.md` — open only the section you need (§2 gates and approvers, §5 change control); `$FLOW check` already applies §3. Answer in the language the user writes in.
 
 ## 0. Locate
 

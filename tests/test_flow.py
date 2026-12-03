@@ -339,6 +339,211 @@ class FlowTest(unittest.TestCase):
         self.assertIn("No features yet", self.flow("board", ok=True).stdout)
         self.assertIn("F001", self.flow("board", "--all", ok=True).stdout)
 
+    # ---------- archive of finished tasks ----------
+
+    def set_rows(self, **status: str) -> Path:
+        """Set the status of the template's sample rows A-1, A-2, B-1 (keyword A_1="✅")."""
+        p = self.ai / "tasks" / "main" / "progress.md"
+        text = p.read_text(encoding="utf-8")
+        for key, st in status.items():
+            tid = key.replace("_", "-")
+            text, n = re.subn(rf"^(\| {re.escape(tid)} \| [^|]*\| )\S+( \|)", rf"\g<1>{st}\2", text, flags=re.M)
+            self.assertEqual(n, 1, tid)
+        p.write_text(text, encoding="utf-8")
+        return p
+
+    def log(self, tid: str, date: str) -> Path:
+        d = self.ai / "tasks" / "main" / "log"
+        d.mkdir(parents=True, exist_ok=True)
+        f = d / f"{tid}.md"
+        f.write_text(f"# {tid}\n\n## Commits\n\n| {date} 10:00 | An | `abc` | work | 1 | `b` |\n", encoding="utf-8")
+        return f
+
+    def counts(self) -> dict:
+        return json.loads(self.flow("counts", "--json", ok=True).stdout)
+
+    def test_archive_moves_old_finished_rows_and_logs_only(self):
+        prog = self.set_rows(A_1="✅", A_2="🟡", B_1="✅")
+        self.log("A-1", "2000-01-01")
+        self.log("B-1", TODAY)  # finished recently → stays visible
+        before = self.counts()
+        r = self.flow("archive", "--dry-run", ok=True)
+        self.assertIn("1 row(s) to move", r.stdout)
+        self.assertIn("A-1", prog.read_text())  # dry run changed nothing
+        self.flow("archive", ok=True)
+        text = prog.read_text()
+        self.assertNotIn("| A-1 |", text)
+        self.assertIn("| A-2 |", text)
+        self.assertIn("| B-1 |", text)
+        arch = (self.ai / "tasks" / "main" / "progress-archive.md").read_text()
+        self.assertRegex(arch, r"### A — .*\n\n\| ID .*\n\| --- .*\n\| A-1 \|")
+        self.assertTrue((self.ai / "tasks/main/log/archive/A-1.md").is_file())
+        self.assertFalse((self.ai / "tasks/main/log/A-1.md").exists())
+        after = self.counts()
+        self.assertEqual(before["total"], after["total"])  # archived rows still counted
+        self.assertEqual(after["archived_rows"], 1)
+        self.assertIn("A-1", after["done_ids"])
+        self.assertIn("0 row(s) to move", self.flow("archive", ok=True).stdout)  # idempotent
+
+    def test_archive_appends_to_existing_group(self):
+        self.set_rows(A_1="✅")
+        self.flow("archive", ok=True)
+        self.set_rows(A_2="⛔")
+        self.flow("archive", ok=True)
+        arch = (self.ai / "tasks" / "main" / "progress-archive.md").read_text()
+        self.assertEqual(arch.count("### A — "), 1)
+        self.assertRegex(arch, r"\| A-1 \|.*\n\| A-2 \|")
+        self.assertEqual(self.counts()["archived_rows"], 2)
+
+    def test_archive_keeps_feature_tasks_until_feature_done(self):
+        self.to_stage("learn")
+        self.assertIn("kept 2 of features not done yet", self.flow("archive", ok=True).stdout)
+        self.write("RETRO.md", RETRO_OK)
+        self.flow("gate", "F001", "--result", "PASS", "--by", "Chi", ok=True)
+        self.flow("archive", ok=True)
+        self.assertNotIn("| F001-1 |", (self.ai / "tasks/main/progress.md").read_text())
+        rows = {r["id"]: r for r in json.loads(self.flow("board", "--all", "--json", ok=True).stdout)}
+        self.assertEqual((rows["F001"]["tasks_done"], rows["F001"]["tasks_total"]), (2, 2))  # board reads the archive
+
+    def test_hook_reopens_archived_task_log(self):
+        self.set_rows(A_1="✅")
+        self.log("A-1", "2000-01-01")
+        self.flow("archive", ok=True)
+        repo = Path(self.dir.name) / "repo"
+        repo.mkdir()
+        git = lambda *a: subprocess.run(["git", "-c", "user.name=An", "-c", "user.email=a@example.com", *a],
+                                        cwd=repo, capture_output=True, text=True, check=True)
+        git("init", "-q", "-b", "main")
+        (repo / "f.txt").write_text("x")
+        git("add", "f.txt")
+        git("commit", "-q", "-m", "fix: follow-up", "-m", "Task: A-1")
+        r = subprocess.run(["bash", str(self.ws / "scripts/hooks/post-commit")], cwd=repo, capture_output=True, text=True,
+                           env={"PATH": "/usr/bin:/bin:/usr/local/bin", "GIT_AUTHOR_NAME": "An", "HOME": str(repo)})
+        log = self.ai / "tasks/main/log/A-1.md"
+        self.assertTrue(log.is_file(), r.stderr)
+        self.assertFalse((self.ai / "tasks/main/log/archive/A-1.md").exists())
+        self.assertIn("was archived", r.stderr)
+        self.assertIn("fix: follow-up", log.read_text())
+        self.assertIn("2000-01-01", log.read_text())  # old timeline kept
+
+    # ---------- more work on a finished task ----------
+
+    def archive_a1(self, old_date: str = "2000-01-01") -> None:
+        self.set_rows(A_1="✅")
+        self.log("A-1", old_date)
+        self.flow("archive", ok=True)
+
+    def progress(self) -> str:
+        return (self.ai / "tasks/main/progress.md").read_text()
+
+    def archive_text(self) -> str:
+        return (self.ai / "tasks/main/progress-archive.md").read_text()
+
+    def test_reopen_active_finished_task(self):
+        self.set_rows(A_1="✅")
+        self.flow("reopen", "A-1", "--by", "An", "--note", "typo in label", ok=True)
+        self.assertRegex(self.progress(), r"\| A-1 \| [^|]*\| 🟡 \|")
+        log = (self.ai / "tasks/main/log/A-1.md").read_text()
+        self.assertIn(f"- [{TODAY}] An: ✅ → 🟡 reopened — typo in label", log)
+        self.assertIn("## Commits", log)  # created with the hook layout
+
+    def test_reopen_archived_task_restores_row_and_single_log(self):
+        self.archive_a1()
+        self.flow("reopen", "A-1", "--by", "An", "--note", "fix before release", ok=True)
+        self.assertNotIn("| A-1 |", self.archive_text())
+        prog = self.progress()
+        self.assertRegex(prog, r"### A — [^\n]*\n\n\| ID .*\n\| --- .*\n(\| A-\d .*\n)*\| A-1 \| [^|]*\| 🟡 \|")
+        self.assertLess(prog.index("| A-1 |"), prog.index("### B"))  # back in its own group
+        log_dir = self.ai / "tasks/main/log"
+        self.assertFalse((log_dir / "archive/A-1.md").exists())
+        log = (log_dir / "A-1.md").read_text()
+        self.assertIn("2000-01-01", log)
+        self.assertIn("reopened — fix before release", log)
+        self.assertEqual(self.counts()["archived_rows"], 0)
+
+    def test_reopen_creates_missing_group(self):
+        self.archive_a1()
+        p = self.ai / "tasks/main/progress.md"
+        p.write_text(re.sub(r"### A — .*?(?=### B)", "", p.read_text(), flags=re.S))  # group A gone
+        self.flow("reopen", "A-1", "--by", "An", "--note", "x", ok=True)
+        prog = self.progress()
+        self.assertRegex(prog, r"### A — [^\n]*\n\n\| ID .*\n\| --- .*\n\| A-1 \|")
+        self.assertLess(prog.index("| A-1 |"), prog.index("## 3."))
+
+    def test_reopen_after_hook_restored_log_keeps_one_timeline(self):
+        self.archive_a1()
+        log_dir = self.ai / "tasks/main/log"
+        (log_dir / "archive/A-1.md").rename(log_dir / "A-1.md")  # what the hook does on a new commit
+        with open(log_dir / "A-1.md", "a") as fh:
+            fh.write(f"| {TODAY} 09:00 | An | `def` | follow-up | 1 | `b` |\n")
+        self.flow("reopen", "A-1", "--by", "An", "--note", "x", ok=True)
+        log = (log_dir / "A-1.md").read_text()
+        self.assertEqual(log.count("# A-1"), 1)
+        self.assertIn("follow-up", log)
+        self.assertIn("2000-01-01", log)
+
+    def test_reopen_refusals(self):
+        self.set_rows(A_2="🟡")
+        self.assertIn("already open", self.flow("reopen", "A-2", "--by", "An", "--note", "x", ok=False).stderr)
+        self.assertIn("not found", self.flow("reopen", "Z-9", "--by", "An", "--note", "x", ok=False).stderr)
+        self.set_rows(A_1="✅")
+        self.flow("reopen", "A-1", "--by", "AI", "--note", "x", ok=False)
+        self.flow("reopen", "A-1", "--by", "An", ok=False)  # --note required
+
+    def test_reopen_refused_for_done_feature_allowed_before(self):
+        self.to_stage("test")
+        self.flow("reopen", "F001-1", "--by", "An", "--note", "AC-1 edge case", ok=True)  # feature still open
+        self.add_tasks("✅", "✅")
+        self.to_stage_continue_to_done()
+        r = self.flow("reopen", "F001-1", "--by", "An", "--note", "bug after release", ok=False)
+        self.assertIn("never reopen", r.stderr)
+        self.assertIn("Refs: F001-1", r.stderr)
+
+    def to_stage_continue_to_done(self):
+        for name, prepare, gate in [
+            ("test", lambda: self.write("TEST-REPORT.md", TEST_OK), ["--result", "PASS", "--by", "Chi"]),
+            ("review", lambda: self.write("REVIEW-REPORT.md", REVIEW_OK), ["--result", "APPROVED", "--by", "Binh"]),
+            ("ship", lambda: self.replace(self.ai / "CHANGELOG.md", "## [Unreleased]", "## [Unreleased]\n- [F001] x"),
+             ["--result", "APPROVED", "--by", "Chi"]),
+            ("learn", lambda: self.write("RETRO.md", RETRO_OK), ["--result", "PASS", "--by", "Chi"]),
+        ]:
+            self.assertEqual(self.state()["stage"], name)
+            prepare()
+            self.flow("gate", "F001", *gate, ok=True)
+
+    def test_reopen_then_finish_again_archives_one_merged_log(self):
+        self.archive_a1()
+        self.flow("reopen", "A-1", "--by", "An", "--note", "second round", ok=True)
+        self.set_rows(A_1="✅")
+        self.flow("archive", "--keep-days", "0", ok=True)
+        arch = self.archive_text()
+        self.assertEqual(arch.count("| A-1 |"), 1)
+        log = (self.ai / "tasks/main/log/archive/A-1.md").read_text()
+        self.assertIn("2000-01-01", log)
+        self.assertIn("second round", log)
+        self.assertFalse((self.ai / "tasks/main/log/A-1.md").exists())
+
+
+class SkillFrontmatterTest(unittest.TestCase):
+    """Skill / agent frontmatter stays valid YAML and cheap (descriptions load in every session)."""
+
+    def test_frontmatter_is_safe_and_short(self):
+        files = list((ROOT / "template/overlay/.claude/skills").glob("*/SKILL.md")) + \
+            list((ROOT / "template/overlay/.claude/agents").glob("*.md"))
+        self.assertGreaterEqual(len(files), 13)
+        for f in files:
+            fm = f.read_text(encoding="utf-8").split("---")[1]
+            fields = dict(re.findall(r"^([\w-]+): (.*)$", fm, flags=re.M))
+            desc = fields.get("description", "")
+            with self.subTest(file=f.relative_to(ROOT)):
+                self.assertTrue(fields.get("name") and desc)
+                self.assertLessEqual(len(desc), 350, "description too long: it is loaded in every session")
+                self.assertNotIn(": ", desc, "': ' breaks an unquoted YAML scalar")
+                self.assertFalse(desc[0] in "[{&*!|>'\"%@`", "description starts with a YAML indicator")
+                hint = fields.get("argument-hint", "")
+                if hint:
+                    self.assertTrue(hint[0] in "'\"" or hint[0] not in "[{", "quote argument-hint starting with [ or {")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,12 +1,13 @@
 ---
 name: {{PREFIX}}-define
-description: Stage 01 DEFINE of the {{PROJECT}} lifecycle — turn a confirmed request (or an internal idea) into SPEC.md with scope, numbered testable acceptance criteria (AC-n, Given/When/Then), non-functional needs, risk rating and open questions, then run the Define gate. Use for "write the spec", "define F012", "turn this request into a spec", "acceptance criteria for …".
-argument-hint: [F<NNN> | "<title>" for an internal feature]
+description: Stage 01 DEFINE — turn a confirmed request into SPEC.md — scope, testable AC-n (Given/When/Then), risk, open questions — then the Define gate. Use for "write the spec", "acceptance criteria", "define F012".
+argument-hint: '[F<NNN> | "<title>" for an internal feature]'
 ---
 
 # /{{PREFIX}}-define $ARGUMENTS — 01 DEFINE (gate)
 
-Locate `AI`, `FLOW`, `WS` and the asker as in `/{{PREFIX}}-flow` §0. Process: `$AI/workflows/lifecycle.md`. Answer in the user's language.
+**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `FLOW="python3 $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
+**Rules:** gate checks are enforced by `$FLOW check`; open `$AI/workflows/lifecycle.md` only at the section cited below, never the whole file. Answer in the user's language.
 
 ## Steps
 

@@ -1,12 +1,15 @@
 ---
 name: {{PREFIX}}-build
-description: Stage 03 BUILD of the {{PROJECT}} lifecycle — implement one approved task (F<NNN>-n) exactly as PLAN.md and CONTRACT.md say, with every change traced to its task and acceptance criteria, tests and lint run, progress.md and the task log updated; then the Build gate when all tasks are done. Use for "build F012-2", "implement the next task of F012", "start coding F012".
-argument-hint: F<NNN>-n | F<NNN>
+description: Stage 03 BUILD — implement one approved task F<NNN>-n per PLAN / CONTRACT, traced to task + AC, tests and lint run, progress and task log updated. Use for "build F012-2", "implement the next task".
+argument-hint: 'F<NNN>-n | F<NNN>'
 ---
 
 # /{{PREFIX}}-build $ARGUMENTS — 03 BUILD (gate)
 
-Runs in `{{CODE_REPO}}` (code changes). Locate `AI`, `FLOW`, `WS` and the asker as in `/{{PREFIX}}-flow` §0. Process: `$AI/workflows/lifecycle.md`. Coding rules: `AGENTS.md`, `$AI/rules.md`, `$AI/context/02-team/definition-of-done.md`.
+Runs in `{{CODE_REPO}}` (code changes). Coding rules: `AGENTS.md`, `$AI/rules.md`, `$AI/context/02-team/definition-of-done.md`.
+
+**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `FLOW="python3 $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
+**Rules:** gate checks are enforced by `$FLOW check`; open `$AI/workflows/lifecycle.md` only at the section cited below, never the whole file. Answer in the user's language.
 
 ## Preconditions (stop if any fails)
 

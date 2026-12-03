@@ -10,7 +10,7 @@
 | `.ai/TEAM.md` | Team, roles, shared rules | Always (preloaded) |
 | `.ai/PROJECT-STATUS-SUMMARY.md` | ≤2K-character summary of PROJECT-STATUS (AI-generated, not committed) | Always (preloaded) — not enough to answer status questions |
 | `.ai/PROJECT-STATUS.md` | Project status: milestones, % done, MD, by person, waiting on client, risks (AI-managed, not committed) | Any "how are we doing" question — `/{{PREFIX}}-status` |
-| `.ai/STATUS.md` → `.ai/status/<name>.md` | Each person's latest sessions: done, in progress, next | Starting a session (preloaded) |
+| `.ai/STATUS.md` → `.ai/status/<name>.md` | Each person's latest sessions: done, in progress, next (not preloaded) | Asking what someone did / is doing |
 | `.ai/memory/facts.md` | Non-obvious findings, by tag | Before changing code / business logic |
 
 ## Code & rules
@@ -35,6 +35,7 @@
 |---|---|---|
 | `.ai/tasks/{{TRACK}}/progress.md` | **The only place** for task status, decisions in §5 | Claiming a task, reporting done |
 | `.ai/tasks/{{TRACK}}/plan.md` | Who does what this month, MD budget, milestones, out of scope | Start of month, estimating |
+| `.ai/tasks/{{TRACK}}/progress-archive.md`, `log/archive/` | Finished tasks moved out by `flow.py archive` — read only for a question about an old task | "How was task X done?" |
 | `.ai/tasks/{{TRACK}}/log/<TASK>.md` | Task timeline: commits (written by the hook) + status notes | "How far is task X?", reports by person |
 | `.ai/tasks/{{TRACK}}/runs/<name>/` | Results of skill runs / long procedures (reports, analyses) | How something was tested |
 | `.ai/reports/weekly/<year>-W<week>.md` | Weekly reports — the status readable on the remote without AI | Last week's work, comparing weeks |

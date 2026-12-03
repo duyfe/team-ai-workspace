@@ -1,12 +1,13 @@
 ---
 name: {{PREFIX}}-req
-description: Stage 00 REQUIREMENT of the {{PROJECT}} lifecycle — record a client request verbatim as REQ-<NNN>.md in a new (or existing) feature folder, list the questions to send back, and pass the gate only once the client has confirmed. Use when a request arrives from the client (email, Backlog, chat, meeting) — "new request from the client", "record this requirement", "the client asked for …".
-argument-hint: ["<title>" | F<NNN>] [pasted request]
+description: Stage 00 REQUIREMENT — record a client request verbatim as REQ-<NNN>.md, list questions for the client, pass only once the client confirms. Use for "new request from the client", "record this requirement".
+argument-hint: '["<title>" | F<NNN>] [pasted request]'
 ---
 
 # /{{PREFIX}}-req $ARGUMENTS — 00 REQUIREMENT (gate, optional)
 
-Locate `AI`, `FLOW`, `WS` and the asker as in `/{{PREFIX}}-flow` §0. Process: `$AI/workflows/lifecycle.md`. Answer in the user's language.
+**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `FLOW="python3 $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
+**Rules:** gate checks are enforced by `$FLOW check`; open `$AI/workflows/lifecycle.md` only at the section cited below, never the whole file. Answer in the user's language.
 
 ## Steps
 

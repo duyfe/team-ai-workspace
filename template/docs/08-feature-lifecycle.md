@@ -42,7 +42,7 @@ flowchart LR
 3. Tech Lead: `/{{PREFIX}}-plan F012` → CONTRACT, PLAN with tasks F012-1…4 (also in `progress.md`), readiness ticked after asking FE / BE / QA → Tech Lead says "approve" → **APPROVED**.
 4. Devs claim F012-1…4 in `progress.md`, `/{{PREFIX}}-build F012-1` on `feature/auth-F012-1`; commits carry `Task: F012-1`, `Refs: AC-1`. All ✅ → gate PASS.
 5. `/{{PREFIX}}-test F012` → every AC has a test; AC-4 FAIL → REJECTED back to build, fix task F012-5, re-test → PASS.
-6. `/{{PREFIX}}-review F012` → code-reviewer + security-reviewer, findings with verdicts → reviewer (not the author) approves → **APPROVED**.
+6. `/{{PREFIX}}-review F012` → code-reviewer (+ security-reviewer when the risk or the touched area calls for it), findings with verdicts → reviewer (not the author) approves → **APPROVED**.
 7. `/{{PREFIX}}-ship F012` → CHANGELOG, release notes, rollback → CTL says "go" → **APPROVED**; people deploy.
 8. `/{{PREFIX}}-learn F012` → RETRO, lessons written into `domain.md`, `facts.md`, `rules.md` → stage `done`.
 

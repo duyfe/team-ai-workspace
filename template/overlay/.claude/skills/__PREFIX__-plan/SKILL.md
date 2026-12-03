@@ -1,12 +1,13 @@
 ---
 name: {{PREFIX}}-plan
-description: Stage 02 PLAN of the {{PROJECT}} lifecycle (HARD gate) — check the spec is clear enough for FE, BE and QA, write CONTRACT.md (API / data / UI states) and PLAN.md (approach, ordered tasks F<NNN>-n with AC coverage, MD, dependencies, test approach, risks), register the tasks in progress.md, and prepare the hard gate for the Tech Lead's approval. Use for "plan F012", "split the spec into tasks", "estimate this feature", "is the spec ready to build".
-argument-hint: F<NNN>
+description: Stage 02 PLAN (hard gate) — FE/BE/QA readiness check, CONTRACT.md, PLAN.md with ordered tasks F<NNN>-n covering every AC, task rows in progress.md, ready for Tech Lead approval. Use for "plan F012", "split into tasks", "estimate".
+argument-hint: 'F<NNN>'
 ---
 
 # /{{PREFIX}}-plan $ARGUMENTS — 02 PLAN (HARD gate)
 
-Locate `AI`, `FLOW`, `WS` and the asker as in `/{{PREFIX}}-flow` §0. Process: `$AI/workflows/lifecycle.md`. Answer in the user's language.
+**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `FLOW="python3 $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
+**Rules:** gate checks are enforced by `$FLOW check`; open `$AI/workflows/lifecycle.md` only at the section cited below, never the whole file. Answer in the user's language.
 
 ## Steps
 

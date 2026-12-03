@@ -20,7 +20,7 @@ status: active
 | 02 | PLAN | **hard gate** | Check the spec is clear enough for FE, BE and QA; agree the contract; split into ordered tasks | `CONTRACT.md` · `PLAN.md` + task rows in `progress.md` | `/{{PREFIX}}-plan` | Tech Lead |
 | 03 | BUILD | gate | AI implements the approved plan task by task; every change states its source (task + AC) | build status = the feature's task rows in `progress.md` + `log/<TASK>.md` | `/{{PREFIX}}-build` | Dev |
 | 04 | TEST | gate | Every AC has a matching test with a real result — no AC left out | `TEST-REPORT.md` | `/{{PREFIX}}-test` | QA / Dev |
-| 05 | REVIEW | **hard gate** | Check against the spec, adversarial review, security check; every finding has a clear verdict | `REVIEW-REPORT.md` | `/{{PREFIX}}-review` | Reviewer (not the author) |
+| 05 | REVIEW | **hard gate** | Check against the spec, adversarial review, security check (Opus `security-reviewer` only when risk / sensitive area — skill §3); every finding has a clear verdict | `REVIEW-REPORT.md` | `/{{PREFIX}}-review` | Reviewer (not the author) |
 | 06 | SHIP | **hard gate** | Verify every gate passed, summarise the change. **A person decides the release** | entry in `.ai/CHANGELOG.md` | `/{{PREFIX}}-ship` | CTL / PM |
 | 07 | LEARN | gate | Retro is mandatory. Business and system lessons go back into project knowledge | `RETRO.md` + updates to `memory/facts.md`, `rules.md`, `context/`, `decisions/` | `/{{PREFIX}}-learn` | Feature owner |
 
@@ -67,7 +67,16 @@ Rules:
 | Client changes the request before Plan is approved | Update `REQ` (new verbatim block, dated) and `SPEC`; re-run the Define gate |
 | Client changes the request after Plan is approved | `flow.py gate F<NNN> --result REJECTED --back-to define --by <name> --note "CR: …"`; update SPEC "Change log", re-plan, re-approve Plan. Tasks already done stay ✅ if still valid |
 | A task needs work outside its AC during Build | Stop, record a question in `progress.md` §5 (Decisions), continue only after the answer |
-| Bug found in Test / Review | `REJECTED --back-to build`; fix in a task (`F<NNN>-n` new row or reopen), re-test |
+| Bug found in Test / Review | `REJECTED --back-to build`; fix in a task (`F<NNN>-n` new row or `flow.py reopen F<NNN>-n`), re-test |
+
+### Work on a finished task (✅, maybe archived)
+
+| Situation | Do | Why |
+|---|---|---|
+| Small fix, same scope, **not released yet** | `python3 .ai/scripts/flow.py reopen <TASK> --by <name> --note "<why>"` → 🟡, row and log come back from the archive | One timeline for one piece of work |
+| New behaviour, or anything **after release** | New task (`A-7`, commit trailer `Refs: A-1`); a client request → new feature with `related: F<NNN>` in its SPEC frontmatter | The finished task / feature keeps the evidence it was accepted with |
+| Bug after release | Fix task or hotfix (§6) referencing the original task / feature | Same |
+| Feature already `done` / `dropped` | **Never reopen** its tasks or the feature (`reopen` refuses) — new feature or fix task | Gate log (Test, Review, Ship approvals) must stay true for the code it approved |
 
 ## 6. Size: full vs lite
 

@@ -10,7 +10,7 @@
 | 02 Plan | Readiness check as FE / BE / QA, CONTRACT, PLAN, task rows | Agree estimates, **approve** | Tech Lead | **hard** |
 | 03 Build | Implements one task at a time, traced to task + AC, runs tests | Review PRs, merge | Dev | gate |
 | 04 Test | Maps every AC to a test, runs them, TEST-REPORT | Manual / UAT checks, accept NOT RUN items | QA / Dev | gate |
-| 05 Review | Spec compliance, code + security agents, adversarial pass, REVIEW-REPORT | Decide verdicts, **approve** (not the author) | Reviewer | **hard** |
+| 05 Review | Spec compliance, code agent (+ security agent when risky), adversarial pass, REVIEW-REPORT | Decide verdicts, **approve** (not the author) | Reviewer | **hard** |
 | 06 Ship | Verifies gates, CHANGELOG, release notes, rollback checklist | **Go / no-go**, deploy, tell the client | CTL / PM | **hard** |
 | 07 Learn | Collects numbers, drafts retro, writes lessons into knowledge | Hold the retro, own actions | Feature owner | gate |
 

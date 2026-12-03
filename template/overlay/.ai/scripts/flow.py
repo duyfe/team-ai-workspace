@@ -11,6 +11,11 @@ Process: .ai/workflows/lifecycle.md. Features live in .ai/features/F<NNN>-<slug>
                                                  record a gate result (PASS | WAIVED | APPROVED | REJECTED)
   flow.py doc F012 PLAN                          create a missing document from the template (never overwrites)
   flow.py drop F012 --by NAME --note TEXT        stop a feature (stage dropped)
+  flow.py archive [--keep-days N] [--dry-run]    move finished task rows (✅ / ⛔) out of progress.md
+                                                 into progress-archive.md, and their logs into log/archive/
+  flow.py counts [--json]                        task counts per group, active + archived (no need to read the archive)
+  flow.py reopen A-1 --by NAME --note TEXT       finished task → 🟡 again (row and log back from the archive);
+                                                 refused for tasks of a done / dropped feature
 
 Only this script writes `stage:` and the gate log in STATE.md.
 """
@@ -30,6 +35,10 @@ TRACK = "{{TRACK}}"
 FEATURES = AI / "features"
 TEMPLATES = AI / "templates" / "feature"
 PROGRESS = AI / "tasks" / TRACK / "progress.md"
+ARCHIVE = AI / "tasks" / TRACK / "progress-archive.md"
+LOGDIR = AI / "tasks" / TRACK / "log"
+TASK_ID = r"[A-Za-z][A-Za-z0-9]*-\d+[a-z]?"
+DONE = {"✅", "⛔"}
 CHANGELOG = AI / "CHANGELOG.md"
 TEAM = AI / "TEAM.md"
 
@@ -138,7 +147,8 @@ class Feature:
 
     def tasks(self) -> list[list[str]]:
         """progress.md §2 rows of this feature: ID | Task | Status | Owner · PR | Evidence."""
-        return table_rows(read(PROGRESS), rf"{re.escape(self.id)}-\d+[a-z]?")
+        pattern = rf"{re.escape(self.id)}-\d+[a-z]?"
+        return table_rows(read(PROGRESS), pattern) + table_rows(read(ARCHIVE), pattern)
 
     def acs(self) -> list[str]:
         spec = strip_noise(self.doc("SPEC.md"))
@@ -376,17 +386,22 @@ def cmd_check(a) -> None:
     sys.exit(0 if print_checks(f, stage) else 1)
 
 
-def cmd_gate(a) -> None:
-    f = find(a.feature)
-    stage, res = f.stage, a.result.upper()
-    if stage not in STAGES:
-        die(f"{f.id} is '{stage}' — no gate to record")
-    by = a.by.strip()
+def check_person(by: str) -> str:
+    by = by.strip()
     if by.upper() == "AI":
         die("--by must be a person from TEAM.md; the AI never approves or waives (lifecycle.md §2)")
     names = team_names()
     if names and by not in names:
         die(f"'{by}' is not in TEAM.md §2 ({', '.join(sorted(names))})")
+    return by
+
+
+def cmd_gate(a) -> None:
+    f = find(a.feature)
+    stage, res = f.stage, a.result.upper()
+    if stage not in STAGES:
+        die(f"{f.id} is '{stage}' — no gate to record")
+    by = check_person(a.by)
     if res not in {"PASS", "WAIVED", "APPROVED", "REJECTED"}:
         die("--result must be PASS, WAIVED, APPROVED or REJECTED")
     if stage in HARD and res in {"PASS", "WAIVED"}:
@@ -439,6 +454,232 @@ def cmd_doc(a) -> None:
     print(f"created {name}" if render(f, name, f.stage) else f"{name} already exists — left unchanged")
 
 
+# ---------- task archive ----------
+
+ARCHIVE_HEAD = """# Progress archive: {track}
+
+> Finished task rows (✅ / ⛔) moved out of `progress.md` by `python3 .ai/scripts/flow.py archive`, so sessions that read
+> `progress.md` stay small. **Do not read this file to answer status questions** — counts: `flow.py counts`; one old task:
+> `grep "^| <ID> |" progress-archive.md` and `log/archive/<ID>.md`. Same columns as `progress.md` §2. Never edit by hand.
+
+## Archived tasks
+"""
+TABLE_HEAD = "| ID  | Task | Status | Owner · PR | Evidence / remaining |\n| --- | ---- | :----: | ---------- | -------------------- |"
+
+
+def task_rows(text: str, only_section2: bool = True):
+    """Yield (group heading, line index, cells) for task rows; in progress.md only inside §2."""
+    lines = text.split("\n")
+    in2, group = not only_section2, ""
+    for i, line in enumerate(lines):
+        if only_section2 and re.match(r"^## 2\.", line):
+            in2 = True
+            continue
+        if only_section2 and in2 and re.match(r"^## \d", line):
+            break
+        if line.startswith("### "):
+            group = line[4:].strip()
+        if in2 and line.lstrip().startswith("|"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if cells and re.fullmatch(TASK_ID, cells[0]):
+                yield group, i, cells
+
+
+def last_activity(task: str) -> dt.date | None:
+    """Newest date in log/<task>.md (commit rows and notes)."""
+    dates = re.findall(r"\b(\d{4}-\d{2}-\d{2})\b", read(LOGDIR / f"{task}.md"))
+    try:
+        return max(dt.date.fromisoformat(d) for d in dates) if dates else None
+    except ValueError:
+        return None
+
+
+def feature_closed(task: str) -> bool:
+    m = re.match(r"^(F\d+)-\d+", task)
+    if not m:
+        return True
+    for f in all_features():
+        if f.id == m.group(1):
+            return f.stage in {"done", "dropped"}
+    return True  # feature folder gone: nothing depends on the row any more
+
+
+def cmd_archive(a) -> None:
+    text = read(PROGRESS)
+    if not text:
+        die(f"{PROGRESS} not found")
+    cutoff = dt.date.today() - dt.timedelta(days=a.keep_days)
+    moving, kept_recent, kept_feature = [], 0, 0
+    for group, i, cells in task_rows(text):
+        if len(cells) < 3 or cells[2] not in DONE:
+            continue
+        if not feature_closed(cells[0]):
+            kept_feature += 1
+            continue
+        last = last_activity(cells[0])
+        if last and last > cutoff:
+            kept_recent += 1
+            continue
+        moving.append((group, i, cells[0]))
+    print(f"archive: {len(moving)} row(s) to move · kept {kept_recent} finished in the last {a.keep_days} days"
+          f" · kept {kept_feature} of features not done yet")
+    for group, _, tid in moving:
+        print(f"  {tid}  ({group or 'no group'})")
+    if a.dry_run or not moving:
+        return
+    lines = text.split("\n")
+    by_group: dict[str, list[str]] = {}
+    for group, i, _ in moving:
+        by_group.setdefault(group, []).append(lines[i])
+    drop = {i for _, i, _ in moving}
+    PROGRESS.write_text("\n".join(l for k, l in enumerate(lines) if k not in drop), encoding="utf-8")
+
+    arch = read(ARCHIVE) or ARCHIVE_HEAD.format(track=TRACK)
+    for group, rows in by_group.items():
+        heading = f"### {group}" if group else "### (no group)"
+        if heading in arch:
+            # append after the last row of that group's table
+            start = arch.index(heading)
+            nxt = arch.find("\n### ", start + 1)
+            end = len(arch.rstrip("\n")) if nxt == -1 else nxt
+            block = arch[start:end].rstrip("\n") + "\n" + "\n".join(rows) + "\n"
+            arch = arch[:start] + block + ("\n" if nxt != -1 else "") + arch[end:].lstrip("\n")
+        else:
+            arch = arch.rstrip("\n") + f"\n\n{heading}\n\n{TABLE_HEAD}\n" + "\n".join(rows) + "\n"
+    ARCHIVE.write_text(arch.rstrip("\n") + "\n", encoding="utf-8")
+
+    moved_logs = 0
+    (LOGDIR / "archive").mkdir(parents=True, exist_ok=True)
+    for _, _, tid in moving:
+        src, dst = LOGDIR / f"{tid}.md", LOGDIR / "archive" / f"{tid}.md"
+        if src.is_file():
+            if dst.is_file():  # archived before, reopened, finished again: keep one timeline
+                dst.write_text(read(dst).rstrip("\n") + "\n\n" + read(src), encoding="utf-8")
+                src.unlink()
+            else:
+                shutil.move(str(src), str(dst))
+            moved_logs += 1
+    print(f"moved {len(moving)} row(s) → {ARCHIVE.name}, {moved_logs} log(s) → log/archive/. Share with scripts/share.sh.")
+
+
+def row_line(cells: list[str]) -> str:
+    return "| " + " | ".join(cells) + " |"
+
+
+def insert_row(text: str, group: str, line: str) -> str:
+    """Put a task row back into progress.md §2 under its group (created when missing)."""
+    lines = text.split("\n")
+    start = next((i for i, l in enumerate(lines) if re.match(r"^## 2\.", l)), None)
+    if start is None:
+        die("progress.md has no '## 2.' section")
+    end = next((i for i in range(start + 1, len(lines)) if re.match(r"^## \d", lines[i])), len(lines))
+    head = next((i for i in range(start, end) if lines[i].strip() == f"### {group}"), None)
+    if head is not None:
+        i = head + 1
+        while i < end and not lines[i].lstrip().startswith("|"):
+            i += 1
+        while i < end and lines[i].lstrip().startswith("|"):
+            i += 1
+        lines.insert(i, line)
+    else:
+        sep = end
+        while sep - 1 > start and lines[sep - 1].strip() in {"", "---"}:
+            sep -= 1
+        lines[sep:sep] = ["", f"### {group}", "", *TABLE_HEAD.split("\n"), line]
+    return "\n".join(lines)
+
+
+def add_note(log: Path, task: str, title: str, note_line: str) -> None:
+    text = read(log)
+    if not text:
+        text = (f"# {task} — {title or '…'}\n\n> Commits are logged by the hook. Notes: newest first.\n\n"
+                "## Notes\n\n## Commits\n\n| Time | Who | Commit | Subject | Files | Branch |\n|---|---|---|---|---:|---|\n")
+    if "## Notes\n" in text:
+        text = text.replace("## Notes\n\n", f"## Notes\n\n{note_line}\n", 1) if "## Notes\n\n" in text \
+            else text.replace("## Notes\n", f"## Notes\n{note_line}\n", 1)
+    else:
+        text = text.rstrip("\n") + f"\n\n## Notes\n\n{note_line}\n"
+    log.write_text(text, encoding="utf-8")
+
+
+def cmd_reopen(a) -> None:
+    by = check_person(a.by)
+    task = a.task.strip()
+    m = re.match(r"^(F\d+)-\d+", task, flags=re.I)
+    if m:
+        f = next((x for x in all_features() if x.id.upper() == m.group(1).upper()), None)
+        if f and f.stage in {"done", "dropped"}:
+            die(f"{task} belongs to {f.id}, which is {f.stage}: never reopen it — create a new task "
+                f"(commit trailer 'Refs: {task}') or a new feature with 'related: {f.id}' (lifecycle.md §5)")
+    prog, arch = read(PROGRESS), read(ARCHIVE)
+    active = {c[0]: (g, i, c) for g, i, c in task_rows(prog)}
+    archived = {c[0]: (g, i, c) for g, i, c in task_rows(arch, False)}
+    if task in active:
+        g, i, cells = active[task]
+        if len(cells) < 3 or cells[2] not in DONE:
+            die(f"{task} is already open ({cells[2] if len(cells) > 2 else '?'}) — nothing to reopen")
+        lines = prog.split("\n")
+        was = cells[2]
+        cells[2] = "🟡"
+        lines[i] = row_line(cells)
+        PROGRESS.write_text("\n".join(lines), encoding="utf-8")
+        where = "progress.md"
+    elif task in archived:
+        g, i, cells = archived[task]
+        alines = arch.split("\n")
+        del alines[i]
+        ARCHIVE.write_text("\n".join(alines), encoding="utf-8")
+        was = cells[2] if len(cells) > 2 else "✅"
+        cells[2] = "🟡"
+        PROGRESS.write_text(insert_row(prog, g or "(no group)", row_line(cells)), encoding="utf-8")
+        where = "progress-archive.md → progress.md"
+    else:
+        die(f"{task} not found in progress.md or progress-archive.md")
+    # one timeline: archived log (older) + active log (newer, e.g. restored commits)
+    log, old = LOGDIR / f"{task}.md", LOGDIR / "archive" / f"{task}.md"
+    if old.is_file():
+        merged = read(old).rstrip("\n") + ("\n\n" + read(log) if log.is_file() else "\n")
+        LOGDIR.mkdir(parents=True, exist_ok=True)
+        log.write_text(merged, encoding="utf-8")
+        old.unlink()
+    add_note(log, task, cells[1] if len(cells) > 1 else "", f"- [{today()}] {by}: {was} → 🟡 reopened — {a.note}")
+    print(f"{task}: reopened → 🟡 ({where}); note added to log/{task}.md. Share with scripts/share.sh.")
+
+
+def cmd_counts(a) -> None:
+    groups: dict[str, dict] = {}
+    done_ids: list[str] = []
+
+    def add(text: str, archived: bool, section2: bool) -> None:
+        for group, _, cells in task_rows(text, section2):
+            key = group.split(" — ")[0].strip() or "(no group)"
+            g = groups.setdefault(key, {"title": group, "active": 0, "archived": 0, "by_status": {}})
+            status = cells[2] if len(cells) > 2 else "?"
+            g["by_status"][status] = g["by_status"].get(status, 0) + 1
+            g["archived" if archived else "active"] += 1
+            if status == "✅":
+                done_ids.append(cells[0])
+
+    add(read(PROGRESS), False, True)
+    add(read(ARCHIVE), True, False)
+    groups = dict(sorted(groups.items()))
+    total: dict[str, int] = {}
+    for g in groups.values():
+        for k, v in g["by_status"].items():
+            total[k] = total.get(k, 0) + v
+    out = {"groups": groups, "total": total, "done_ids": done_ids,
+           "archived_rows": sum(g["archived"] for g in groups.values())}
+    if a.json:
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return
+    print("| Group | ✅ | 🟡 | ⬜ | ❓ | ⛔ | Archived |")
+    print("|---|---:|---:|---:|---:|---:|---:|")
+    for key, g in groups.items():
+        b = g["by_status"]
+        print(f"| {g['title'] or key} | " + " | ".join(str(b.get(s, 0)) for s in ["✅", "🟡", "⬜", "❓", "⛔"]) + f" | {g['archived']} |")
+    print("Total: " + " · ".join(f"{k} {v}" for k, v in total.items()))
+
+
 def cmd_drop(a) -> None:
     f = find(a.feature)
     f.write_state("dropped", [today(), f.stage, "DROPPED", a.by, a.note])
@@ -461,6 +702,11 @@ def main() -> None:
     s.set_defaults(fn=cmd_doc)
     s = sub.add_parser("drop"); s.add_argument("feature"); s.add_argument("--by", required=True); s.add_argument("--note", required=True)
     s.set_defaults(fn=cmd_drop)
+    s = sub.add_parser("archive"); s.add_argument("--keep-days", type=int, default=14); s.add_argument("--dry-run", action="store_true")
+    s.set_defaults(fn=cmd_archive)
+    s = sub.add_parser("reopen"); s.add_argument("task"); s.add_argument("--by", required=True); s.add_argument("--note", required=True)
+    s.set_defaults(fn=cmd_reopen)
+    s = sub.add_parser("counts"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=cmd_counts)
     a = p.parse_args()
     a.fn(a)
 

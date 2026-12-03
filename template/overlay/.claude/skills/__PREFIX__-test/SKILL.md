@@ -1,12 +1,14 @@
 ---
 name: {{PREFIX}}-test
-description: Stage 04 TEST of the {{PROJECT}} lifecycle — make sure every acceptance criterion of SPEC.md has a matching test with a real result (PASS / FAIL / NOT RUN, never invented), write TEST-REPORT.md with the AC coverage matrix and evidence, log defects, and run the Test gate. Use for "test F012", "check every AC is covered", "write the test report", "QA this feature".
-argument-hint: F<NNN>
+description: Stage 04 TEST — every AC of SPEC.md mapped to a test with a real PASS / FAIL / NOT RUN result, TEST-REPORT.md, defects, Test gate. Use for "test F012", "check AC coverage", "test report".
+argument-hint: 'F<NNN>'
 ---
 
 # /{{PREFIX}}-test $ARGUMENTS — 04 TEST (gate)
 
-Best run in `{{CODE_REPO}}` (tests need the code). Locate `AI`, `FLOW`, `WS` and the asker as in `/{{PREFIX}}-flow` §0. Process: `$AI/workflows/lifecycle.md`.
+Best run in `{{CODE_REPO}}` (tests need the code). 
+**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `FLOW="python3 $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
+**Rules:** gate checks are enforced by `$FLOW check`; open `$AI/workflows/lifecycle.md` only at the section cited below, never the whole file. Answer in the user's language.
 
 ## Steps
 

@@ -11,6 +11,7 @@
 - Only mark ✅ when the "Evidence" column has a commit, PR or specific file. Partly done → state what is left.
 - **Only edit your own task rows in §2.** Keep the "Evidence / remaining" cell ≤ ~250 characters (PR / commit + what is left + `Details: log/<TASK>.md`). Two people editing **different** rows (even adjacent) are merged automatically by `share.sh` (row-level merge, `.gitattributes`); only edits to **the same** row conflict. No `|` inside cells. Day-by-day progress goes into `log/<TASK>.md` (`/{{PREFIX}}-status note`, `/{{PREFIX}}-report`), not into §6.
 - Keep the column order of the §2 tables (`ID | Task | Status | Owner · PR | Evidence`): the `post-commit` hook reads columns 2–4 for the task name, status and owner.
+- **Finished tasks are archived:** `python3 .ai/scripts/flow.py archive` moves ✅ / ⛔ rows with no activity for 14 days (feature tasks only once the feature is done) into [progress-archive.md](progress-archive.md) and their logs into `log/archive/`, so this file stays small for every AI session. Counts include them (`flow.py counts`). A new commit on an archived task brings its log back (hook). More work on a finished task: `flow.py reopen <TASK>` (small fix before release) or a new task with `Refs: <TASK>` (`workflows/lifecycle.md` §5).
 - Never edit counts by hand: ✅ / 🟡 / ⬜ counts and MD done are computed from §2 by `/{{PREFIX}}-status update` (see `PROJECT-STATUS.md` §1).
 - The §6 log only records plan changes: re-estimates, rescheduling, reassignment, tasks added / removed.
 

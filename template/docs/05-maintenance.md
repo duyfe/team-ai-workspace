@@ -36,16 +36,18 @@ Each rule / guide is written in full in **one** file; other files only point to 
 
 ### Keep the preloaded part small
 
-Every AI session (and subagent) re-reads the files `@import`ed by `CLAUDE.md` → every character there costs tokens in every session. Preloaded: `AGENTS.md`, `TEAM.md`, `STATUS.md` → `status/<name>.md`, `PROJECT-STATUS-SUMMARY.md`.
+Every AI session (and subagent) re-reads the files `@import`ed by `CLAUDE.md` → every character there costs tokens in every session. Preloaded: `AGENTS.md`, `TEAM.md`, `PROJECT-STATUS-SUMMARY.md`. Skill **descriptions** are also loaded in every session (bodies only when the skill runs). `status/<name>.md` is **not** preloaded: its cost grew with the team size, and the summary already has one line per person.
 
 | Preloaded file | Limit | Detail goes to |
 |---|---|---|
 | `AGENTS.md` | ~150 lines | `.ai/rules.md`, `context/` |
 | `TEAM.md` | ~150 lines | Files listed in `INDEX.md` |
-| `status/<name>.md` | 3 latest entries | `status/archive/<name>.md` |
+| Skill `description:` | ~250 characters, keep the trigger phrases | Skill body |
 | `PROJECT-STATUS-SUMMARY.md` | ~2,000 characters, every member included | `PROJECT-STATUS.md` (not preloaded) |
 
-Do not add a new `@import` to `CLAUDE.md` for a file only one kind of work needs — let the AI look it up in `INDEX.md`. Measure: `cd overlay && cat CLAUDE.md AGENTS.md .ai/TEAM.md .ai/STATUS.md .ai/status/*.md .ai/PROJECT-STATUS-SUMMARY.md 2>/dev/null | wc -m`.
+Do not add a new `@import` to `CLAUDE.md` for a file only one kind of work needs — let the AI look it up in `INDEX.md`. Measure: `cd overlay && cat CLAUDE.md AGENTS.md .ai/TEAM.md .ai/PROJECT-STATUS-SUMMARY.md 2>/dev/null | wc -m` (target ≤ ~10,000 characters).
+
+In skills: open large shared files only at the section needed (`lifecycle.md` §n), never "read the whole file once per session"; put deterministic counting in scripts (`flow.py`) instead of having the AI read every log; run expensive agents (Opus) only when the risk calls for it; keep finished work out of hot files (`flow.py archive` for tasks, `--all` for done features on the board).
 
 ## Adding project-specific skills / agents
 
@@ -73,7 +75,7 @@ Before releasing: scan for secrets (`grep -rnIE "token|password|secret|AKIA|ghp_
 |---|---|
 | Weekly | Check `log/_no-task.md` — remind people to add task IDs; check `.share.log` for errors |
 | Start of month | Playbook `monthly-start.md`; update the month table in `plan.md` |
-| Month end | Fill actual MD; move stable lines from `memory/facts.md` into `context/` or `rules.md`; trim `status/<name>.md`; `.ai/scripts/gen-codebase-map.sh <dir> 3` (from the code repo root) |
+| Month end | `scripts/share.sh` then `python3 overlay/.ai/scripts/flow.py archive` (moves finished tasks out of `progress.md`, see `--dry-run` first), share again; fill actual MD; move stable lines from `memory/facts.md` into `context/` or `rules.md`; trim `status/<name>.md`; `.ai/scripts/gen-codebase-map.sh <dir> 3` (from the code repo root) |
 | After a technical decision | New ADR in `decisions/` + a line in `INDEX.md` |
 | When Claude Code changes features | Revisit ADR-0001 (copy vs link for agents / skills) |
 | Quarterly | Review `context/01-org/*`, `governance/*` |

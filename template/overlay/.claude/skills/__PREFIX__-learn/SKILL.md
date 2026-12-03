@@ -1,12 +1,13 @@
 ---
 name: {{PREFIX}}-learn
-description: Stage 07 LEARN of the {{PROJECT}} lifecycle — run the mandatory retro for a shipped feature (plan vs actual MD, gate rejections, defects by stage, what went well / wrong, root causes, actions) and write the business and system lessons back into project knowledge (domain.md, facts.md, rules.md, ADRs) so the AI uses them next time; then close the feature. Use for "retro F012", "lessons learned", "close F012".
-argument-hint: F<NNN>
+description: Stage 07 LEARN — mandatory retro (plan vs actual, gate rejections, defects, root causes, actions) and lessons written into domain.md, facts.md, rules.md, ADRs; closes the feature. Use for "retro F012", "lessons learned".
+argument-hint: 'F<NNN>'
 ---
 
 # /{{PREFIX}}-learn $ARGUMENTS — 07 LEARN (gate)
 
-Locate `AI`, `FLOW`, `WS` and the asker as in `/{{PREFIX}}-flow` §0. Process: `$AI/workflows/lifecycle.md`.
+**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `FLOW="python3 $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
+**Rules:** gate checks are enforced by `$FLOW check`; open `$AI/workflows/lifecycle.md` only at the section cited below, never the whole file. Answer in the user's language.
 
 ## Steps
 

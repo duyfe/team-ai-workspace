@@ -1,12 +1,15 @@
 ---
 name: {{PREFIX}}-ship
-description: Stage 06 SHIP of the {{PROJECT}} lifecycle (HARD gate) — verify every earlier gate passed, summarise the change (CHANGELOG entry, release notes, rollback, client message draft) and hand the go / no-go decision to the CTL / PM. The AI never releases or deploys. Use for "ship F012", "prepare the release", "release notes for F012", "is everything ready to go live".
-argument-hint: F<NNN> [F<NNN> …]
+description: Stage 06 SHIP (hard gate) — verify all gates, CHANGELOG entry, release notes, rollback checklist, go / no-go for the CTL / PM — never deploys. Use for "ship F012", "prepare the release", "release notes".
+argument-hint: 'F<NNN> [F<NNN> …]'
 ---
 
 # /{{PREFIX}}-ship $ARGUMENTS — 06 SHIP (HARD gate)
 
-Locate `AI`, `FLOW`, `WS` and the asker as in `/{{PREFIX}}-flow` §0. Process: `$AI/workflows/lifecycle.md`. Several features in one release → do steps 1–3 per feature, one CHANGELOG entry.
+Several features in one release → do steps 1–3 per feature, one CHANGELOG entry.
+
+**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `FLOW="python3 $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
+**Rules:** gate checks are enforced by `$FLOW check`; open `$AI/workflows/lifecycle.md` only at the section cited below, never the whole file. Answer in the user's language.
 
 ## Steps
 
