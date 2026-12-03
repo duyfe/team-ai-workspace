@@ -650,19 +650,28 @@ def cmd_counts(a) -> None:
     groups: dict[str, dict] = {}
     done_ids: list[str] = []
 
+    def new_group(title: str) -> dict:
+        return {"title": title, "active": 0, "archived": 0, "by_status": {}}
+
+    # Keep the order of progress.md §2 (also groups whose rows are all archived);
+    # the key is the full heading: "Wave 1 — Branch A" and "Wave 1 — Branch B" are different groups.
+    prog = read(PROGRESS)
+    m = re.search(r"^## 2\..*?(?=^## \d|\Z)", prog, flags=re.M | re.S)
+    for h in re.findall(r"^### (.+)$", m.group(0) if m else "", flags=re.M):
+        groups.setdefault(h.strip(), new_group(h.strip()))
+
     def add(text: str, archived: bool, section2: bool) -> None:
         for group, _, cells in task_rows(text, section2):
-            key = group.split(" — ")[0].strip() or "(no group)"
-            g = groups.setdefault(key, {"title": group, "active": 0, "archived": 0, "by_status": {}})
+            key = group.strip() or "(no group)"
+            g = groups.setdefault(key, new_group(key))
             status = cells[2] if len(cells) > 2 else "?"
             g["by_status"][status] = g["by_status"].get(status, 0) + 1
             g["archived" if archived else "active"] += 1
             if status == "✅":
                 done_ids.append(cells[0])
 
-    add(read(PROGRESS), False, True)
-    add(read(ARCHIVE), True, False)
-    groups = dict(sorted(groups.items()))
+    add(prog, False, True)
+    add(read(ARCHIVE), True, False)  # groups only in the archive come last
     total: dict[str, int] = {}
     for g in groups.values():
         for k, v in g["by_status"].items():

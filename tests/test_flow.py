@@ -385,6 +385,27 @@ class FlowTest(unittest.TestCase):
         self.assertIn("A-1", after["done_ids"])
         self.assertIn("0 row(s) to move", self.flow("archive", ok=True).stdout)  # idempotent
 
+    def test_counts_keep_groups_with_same_prefix_apart_in_document_order(self):
+        p = self.ai / "tasks/main/progress.md"
+        text = p.read_text(encoding="utf-8")
+        text = re.sub(r"^### A — .*$", "### Wave 1 — Nhánh A: Product", text, count=1, flags=re.M)
+        text = re.sub(r"^### B — .*$", "### Wave 1 — Nhánh B: Business", text, count=1, flags=re.M)
+        p.write_text(text, encoding="utf-8")
+        self.set_rows(A_1="✅", A_2="✅", B_1="🟡")
+        self.log("A-1", "2000-01-01")
+        self.log("A-2", "2000-01-01")
+        self.flow("archive", ok=True)  # group "Nhánh A" now has rows only in the archive
+        groups = self.counts()["groups"]
+        self.assertEqual(list(groups), ["Wave 1 — Nhánh A: Product", "Wave 1 — Nhánh B: Business"])
+        self.assertEqual(groups["Wave 1 — Nhánh A: Product"]["by_status"], {"✅": 2})
+        self.assertEqual(groups["Wave 1 — Nhánh A: Product"]["archived"], 2)
+        self.assertEqual(groups["Wave 1 — Nhánh B: Business"]["by_status"], {"🟡": 1})
+        self.assertIn("### Wave 1 — Nhánh A: Product", (self.ai / "tasks/main/progress-archive.md").read_text())
+        self.flow("reopen", "A-1", "--by", "An", "--note", "x", ok=True)  # back under the right group
+        prog = p.read_text(encoding="utf-8")
+        self.assertLess(prog.index("Nhánh A"), prog.index("| A-1 |"))
+        self.assertLess(prog.index("| A-1 |"), prog.index("Nhánh B"))
+
     def test_archive_appends_to_existing_group(self):
         self.set_rows(A_1="✅")
         self.flow("archive", ok=True)
