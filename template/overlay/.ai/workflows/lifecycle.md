@@ -24,14 +24,14 @@ status: active
 | 06 | SHIP | **hard gate** | Verify every gate passed, summarise the change. **A person decides the release** | entry in `.ai/CHANGELOG.md` | `/{{PREFIX}}-ship` | CTL / PM |
 | 07 | LEARN | gate | Retro is mandatory. Business and system lessons go back into project knowledge | `RETRO.md` + updates to `memory/facts.md`, `rules.md`, `context/`, `decisions/` | `/{{PREFIX}}-learn` | Feature owner |
 
-Stage values in `STATE.md`: `requirement → define → plan → build → test → review → ship → learn → done` (also `dropped`). A feature created without a request file starts at `define`.
+Stage values in `STATE.md`: `requirement → define → plan → build → test → review → ship → learn → done` (also `dropped`). A feature created without a request file starts at `define`. Not every piece of work is a feature, and small features merge stages: size 0 / `lite` / `full` in §6.
 
 ## 2. Gates
 
 | Kind | Stages | Passes when | Results allowed |
 |---|---|---|---|
-| **Gate** (soft) | 00, 01, 03, 04, 07 | `flow.py check` is all green → `PASS`; or a named team member accepts the gaps → `WAIVED` with the reason | `PASS`, `WAIVED`, `REJECTED` |
-| **Hard gate** | 02, 05, 06 | `flow.py check` is all green **and** a named person approves → `APPROVED`. No waiver | `APPROVED`, `REJECTED` |
+| **Gate** (soft) | 00, 01, 03, 04, 07 (`lite`: 00, 03, 04+05) | `flow.py check` is all green → `PASS`; or a named team member accepts the gaps → `WAIVED` with the reason | `PASS`, `WAIVED`, `REJECTED` |
+| **Hard gate** | 02, 05, 06 (`lite`: 01+02, 06+07) | `flow.py check` is all green **and** a named person approves → `APPROVED`. No waiver | `APPROVED`, `REJECTED` |
 
 Rules:
 1. Gates are recorded only with `flow.py gate` (it re-runs the checks, writes the "Gate log" row in `STATE.md` and moves the stage). Never edit `stage:` by hand.
@@ -78,9 +78,21 @@ Rules:
 | Bug after release | Fix task or hotfix (§6) referencing the original task / feature | Same |
 | Feature already `done` / `dropped` | **Never reopen** its tasks or the feature (`reopen` refuses) — new feature or fix task | Gate log (Test, Review, Ship approvals) must stay true for the code it approved |
 
-## 6. Size: full vs lite
+## 6. Size: which work goes through the lifecycle
 
-Small changes (≤ 0.5 MD, no new interface, low risk) still go through every gate, but each document may be short: `CONTRACT.md` may be `N/A — <reason>`, PLAN one task, TEST-REPORT the AC rows only. Hotfixes in production: fix first under the incident process, then open a feature at `test` with the gates recorded afterwards (`WAIVED` with the incident link) — never skip Review and Learn.
+Pick the size when the work arrives (CTL / PM proposes, Tech Lead confirms); it is stored as `size:` in `STATE.md` and can change only before Build (`flow.py size F<NNN> lite|full --by … --note …`).
+
+| Size | When | Stages and gates | Approvals |
+|---|---|---|---|
+| **0 — task** (no feature) | Bug, chore, refactor, migration task, ≤ 0.5 MD, no new behaviour for users | None: a row in `progress.md`, branch, PR reviewed per DoD — as before | PR review only |
+| **1 — `lite`** | ≤ ~3 MD, risk low, one person, no new interface between FE / BE | 4 touches: **Define+Plan** (one hard gate: SPEC + PLAN, CONTRACT optional) → Build → **Test+Review** (one gate) → **Ship+Learn** (one hard gate: CHANGELOG + short RETRO) | 2 (Tech Lead, CTL / PM) |
+| **2 — `full`** | Client request with acceptance, risk medium / high, > ~3 MD, several people or a new interface | All 8 stages, §1–§3 | 3 (Tech Lead, reviewer, CTL / PM) |
+
+Rules:
+- When in doubt between 1 and 2, pick `full`; a feature that grows past the `lite` limits during Define / Plan switches with `flow.py size … full`.
+- `lite` keeps the same checks (`flow.py` runs the merged stages' checks together); only the number of separate stops and approvals goes down. Review in `lite` is the AI review + the PR reviewer; there is no separate review approval.
+- Hotfix in production: size 0 under the incident process (fix task + PR review); if it changes behaviour, open a `lite` feature afterwards to record SPEC / tests / retro.
+- `/{{PREFIX}}-flow next F<NNN>` runs the stages in a row and stops only at a hard gate, an open question or a check it cannot satisfy — people only answer questions and approve.
 
 ## 7. Who sees what
 

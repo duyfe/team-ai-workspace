@@ -9,6 +9,8 @@ argument-hint: 'F<NNN>'
 **Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `FLOW="python3 $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
 **Rules:** gate checks are enforced by `$FLOW check`; open `$AI/workflows/lifecycle.md` only at the section cited below, never the whole file. Answer in the user's language.
 
+> **Size `lite`** (`STATE.md` `size: lite`, `lifecycle.md` §6): there is no separate Plan stage — these steps run inside `/{{PREFIX}}-define`.
+
 ## Steps
 
 1. `$FLOW show F<NNN>` — must be at stage `plan`. Read `SPEC.md`, `$AI/context/03-project/{architecture,codebase-map}.md`, `$AI/rules.md`, related ADRs and facts. In `{{CODE_REPO}}`, look at the real code that will change (narrow grep, not a full scan).

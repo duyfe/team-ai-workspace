@@ -9,9 +9,11 @@ argument-hint: '[F<NNN> | "<title>" for an internal feature]'
 **Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `FLOW="python3 $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
 **Rules:** gate checks are enforced by `$FLOW check`; open `$AI/workflows/lifecycle.md` only at the section cited below, never the whole file. Answer in the user's language.
 
+**Size first** (`lifecycle.md` §6): not a feature at all (bug, chore, migration task, ≤ 0.5 MD, no new behaviour) → stop, it is a normal task in `progress.md`. Otherwise propose `lite` (≤ ~3 MD, low risk, one person, no new FE/BE interface) or `full`, let the user confirm, and set it with `$FLOW size F<NNN> <lite|full> --by <asker> --note …` when it differs. In doubt → `full`.
+
 ## Steps
 
-1. **Input.** Existing feature → `$FLOW show F<NNN>`; it must be at stage `define` (at `requirement` → the request is not confirmed yet: stop, point to `/{{PREFIX}}-req`). Internal feature without a client request → `$WS/scripts/share.sh --quiet`, `$FLOW new "<title>" --owner <asker>` and set `requirement: none — internal request by <name>`.
+1. **Input.** Existing feature → `$FLOW show F<NNN>`; it must be at stage `define` (at `requirement` → the request is not confirmed yet: stop, point to `/{{PREFIX}}-req`). Internal feature without a client request → `$WS/scripts/share.sh --quiet`, `$FLOW new "<title>" --owner <asker> --size <lite|full>` and set `requirement: none — internal request by <name>`.
 2. **Read only what is needed:** `REQ-<NNN>.md`, `$AI/context/03-project/{project-brief,domain}.md`, related decisions (`grep -l <topic> $AI/decisions/*`), facts by tag. For impact on code: `codebase-map.md` (session in `{{CODE_REPO}}` may grep the code; in the workspace, say what needs checking in the code).
 3. **Write `SPEC.md`** (template already in the folder):
    - Goal, in / out of scope (say explicitly what is **not** done).
@@ -21,6 +23,7 @@ argument-hint: '[F<NNN> | "<title>" for an internal feature]'
    - Open questions as `- [ ] question (who answers)`.
 4. **Self-check** before the gate: every AC testable by QA without asking you? Scope creep vs the REQ? Conflicts with `domain.md` / ADRs? Fix, then show the user a short summary (AC list + risk + open questions).
 5. **Questions** go to the person who can answer (client questions → draft for the CTL / PM; internal → `progress.md` §5 Decisions). Answered → tick `- [x] … → answer`; deliberately postponed → `- [x] deferred to <stage>: …`.
+**Size `lite`** (`STATE.md` `size: lite`, `lifecycle.md` §6): after step 5 continue with `/{{PREFIX}}-plan` steps 2–6 in this session (`PLAN.md` already exists, `CONTRACT.md` optional); the gate below is then ONE **hard** gate (Define+Plan) approved by the Tech Lead — never record it yourself.
 6. **Gate.** `$FLOW check F<NNN>`. Green → `$FLOW gate F<NNN> --result PASS --by <asker>` → next `/{{PREFIX}}-plan F<NNN>`. Not green → list what is missing; only a named person may WAIVE (via `/{{PREFIX}}-flow waive`).
 
 Later changes to SPEC: add a row to "Change log"; after Plan approval this is change control (`lifecycle.md` §5).

@@ -18,4 +18,6 @@ argument-hint: '["<title>" | F<NNN>] [pasted request]'
 5. **Confirmation.** `Client confirmed:` stays `pending` until the client confirms the understanding (answer, written OK). Then set `yes — <date, how>` and copy the answers verbatim into the table.
 6. **Gate.** `$FLOW check F<NNN>`; green → `$FLOW gate F<NNN> --result PASS --by <asker>` → next `/{{PREFIX}}-define F<NNN>`. Not confirmed → stop here and say what is waiting on the client (it shows in `/{{PREFIX}}-status` "waiting on client").
 
+The size (0 / `lite` / `full`) is decided at Define; with `--req` the feature starts as `full` and `/{{PREFIX}}-define` may switch it.
+
 Write only `REQ-<NNN>.md` (and the feature folder). No spec, no estimate at this stage.

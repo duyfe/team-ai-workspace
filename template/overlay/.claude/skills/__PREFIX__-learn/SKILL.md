@@ -9,6 +9,8 @@ argument-hint: 'F<NNN>'
 **Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `FLOW="python3 $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
 **Rules:** gate checks are enforced by `$FLOW check`; open `$AI/workflows/lifecycle.md` only at the section cited below, never the whole file. Answer in the user's language.
 
+> **Size `lite`** (`STATE.md` `size: lite`, `lifecycle.md` §6): no separate Learn stage — the short retro is written in `/{{PREFIX}}-ship` before its gate.
+
 ## Steps
 
 1. `$FLOW show F<NNN>` — stage `learn`. `RETRO.md` was created by the Ship gate (missing → `$FLOW doc F<NNN> RETRO`).

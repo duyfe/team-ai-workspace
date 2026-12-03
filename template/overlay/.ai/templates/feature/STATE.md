@@ -2,6 +2,7 @@
 id: [[ID]]
 title: [[TITLE]]
 stage: [[STAGE]]
+size: [[SIZE]]
 owner: [[OWNER]]
 risk: unknown
 created: [[DATE]]

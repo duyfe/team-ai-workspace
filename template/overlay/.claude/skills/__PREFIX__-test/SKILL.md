@@ -17,6 +17,7 @@ Best run in `{{CODE_REPO}}` (tests need the code).
 3. **Run** the tests and the checks of TEST-REPORT §2 (lint, full suite). Record the real result per AC with evidence: test file + case, command, short output summary, screenshot path for manual / UI checks. Cannot run (no environment, no data) → `NOT RUN` + reason. Never write `PASS` for anything you did not see pass.
 4. **Adversarial extras** beyond the ACs (empty / invalid input, permissions, concurrency, large data) → note results; real bugs go to "Defects found".
 5. **Write `TEST-REPORT.md`**: tested build / commit, environment, one row per AC (none missing), other checks, defects with the task that fixes them.
+**Size `lite`** (`STATE.md` `size: lite`, `lifecycle.md` §6): after step 5 continue with `/{{PREFIX}}-review` steps 1–5 in this session (`REVIEW-REPORT.md` already exists); the gate below then covers Test+Review and is a normal gate (PASS when green; the PR reviewer still reviews per DoD).
 6. **Gate.** `$FLOW check F<NNN>`.
    - Green → `$FLOW gate F<NNN> --result PASS --by <asker>` → next `/{{PREFIX}}-review F<NNN>`.
    - Any FAIL → `$FLOW gate F<NNN> --result REJECTED --back-to build --by <asker> --note "AC-…: <defect>"`; add a fix task row in `progress.md` (`F<NNN>-<next n>`), then rerun this skill after the fix.

@@ -3,12 +3,16 @@
 
 Process: .ai/workflows/lifecycle.md. Features live in .ai/features/F<NNN>-<slug>/.
 
-  flow.py new "<title>" [--owner NAME] [--req]   create a feature folder (stage requirement with --req, else define)
+  flow.py new "<title>" [--owner NAME] [--req] [--size lite|full]
+                                                 create a feature folder (stage requirement with --req, else define)
   flow.py board [--all] [--json]                 every feature: stage, next gate, tasks, last update
   flow.py show F012                              stage, gate log, tasks, checks for the current gate
   flow.py check F012 [--stage S]                 run the automatic gate checks (exit 1 when one fails)
   flow.py gate F012 --result R --by NAME [--note TEXT] [--back-to STAGE]
                                                  record a gate result (PASS | WAIVED | APPROVED | REJECTED)
+  flow.py next F012 [--json]                     what to do now: work (skill), record PASS, or wait for an approver
+  flow.py size F012 lite|full --by NAME --note TEXT
+                                                 change the size before Build (lite merges gates — lifecycle.md §6)
   flow.py doc F012 PLAN                          create a missing document from the template (never overwrites)
   flow.py drop F012 --by NAME --note TEXT        stop a feature (stage dropped)
   flow.py archive [--keep-days N] [--dry-run]    move finished task rows (✅ / ⛔) out of progress.md
@@ -44,13 +48,26 @@ TEAM = AI / "TEAM.md"
 
 STAGES = ["requirement", "define", "plan", "build", "test", "review", "ship", "learn"]
 NUM = {s: f"{i:02d}" for i, s in enumerate(STAGES)}
-HARD = {"plan", "review", "ship"}
 SKILL = {s: f"/{{PREFIX}}-{'req' if s == 'requirement' else s}" for s in STAGES}
 OK_RESULTS = {"PASS", "WAIVED", "APPROVED"}
 STALE_DAYS = 5
 # Documents created from .ai/templates/feature/ when a feature enters the stage
 STAGE_DOCS = {"plan": ["CONTRACT.md", "PLAN.md"], "test": ["TEST-REPORT.md"],
               "review": ["REVIEW-REPORT.md"], "learn": ["RETRO.md"]}
+# Gate of each stage per feature size: (checks it runs, hard?, next stage). lifecycle.md §6:
+# "lite" merges Define+Plan (one hard gate), Test+Review (one gate) and Ship+Learn (one hard gate).
+FLOWS = {
+    "full": {"requirement": (["requirement"], False, "define"), "define": (["define"], False, "plan"),
+             "plan": (["plan"], True, "build"), "build": (["build"], False, "test"),
+             "test": (["test"], False, "review"), "review": (["review"], True, "ship"),
+             "ship": (["ship"], True, "learn"), "learn": (["learn"], False, "done")},
+    "lite": {"requirement": (["requirement"], False, "define"), "define": (["define", "plan"], True, "build"),
+             "build": (["build"], False, "test"), "test": (["test", "review"], False, "ship"),
+             "ship": (["ship", "learn"], True, "done")},
+}
+DOCS = {"full": STAGE_DOCS,
+        "lite": {"define": ["PLAN.md"], "test": ["TEST-REPORT.md", "REVIEW-REPORT.md"], "ship": ["RETRO.md"]}}
+APPROVER = {"plan": "Tech Lead", "review": "a reviewer who did not write the code", "ship": "CTL / PM"}
 
 
 # ---------- small helpers ----------
@@ -132,6 +149,23 @@ class Feature:
     def title(self) -> str:
         return self.meta.get("title", self.path.name)
 
+    @property
+    def size(self) -> str:
+        return self.meta.get("size", "full") if self.meta.get("size") in FLOWS else "full"
+
+    @property
+    def flow(self) -> dict:
+        return FLOWS[self.size]
+
+    def is_hard(self, stage: str) -> bool:
+        g = self.flow.get(stage)
+        return bool(g and g[1])
+
+    def gate_label(self, stage: str) -> str:
+        g = self.flow.get(stage)
+        names = g[0] if g else [stage]
+        return f"{NUM.get(stage, '--')} {'+'.join(names)}"
+
     def doc(self, name: str) -> str:
         return read(self.path / name)
 
@@ -143,7 +177,7 @@ class Feature:
         if not rows:
             return False
         last = rows[-1][2]
-        return last == "APPROVED" if stage in HARD else last in OK_RESULTS
+        return last == "APPROVED" if self.is_hard(stage) else last in OK_RESULTS
 
     def tasks(self) -> list[list[str]]:
         """progress.md §2 rows of this feature: ID | Task | Status | Owner · PR | Evidence."""
@@ -218,7 +252,8 @@ def check(f: Feature, stage: str) -> list[tuple[bool, str]]:
         if (f.path / f"REQ-{f.num}.md").is_file():
             need(f"REQ-{f.num}" in text, f"SPEC links REQ-{f.num}")
     elif stage == "plan":
-        doc_ok("CONTRACT.md")
+        if f.size == "full" or (f.path / "CONTRACT.md").is_file():
+            doc_ok("CONTRACT.md")
         plan = doc_ok("PLAN.md")
         ids = list(dict.fromkeys(re.findall(rf"\b{re.escape(f.id)}-\d+[a-z]?\b", section(plan, "Tasks"))))
         need(ids, f"tasks listed in PLAN ({len(ids)})")
@@ -256,8 +291,8 @@ def check(f: Feature, stage: str) -> list[tuple[bool, str]]:
         need(not open_must, "no open must-fix" + (f" ({', '.join(open_must)})" if open_must else ""))
         need(len(section(text, "Security")) > 20, "security section filled")
     elif stage == "ship":
-        for s in ["define", "plan", "build", "test", "review"]:
-            need(f.passed(s), f"gate {NUM[s]} {s} passed" + (" (APPROVED)" if s in HARD else ""))
+        for s in [x for x in f.flow if x not in {"requirement", "ship", "learn"}]:
+            need(f.passed(s), f"gate {f.gate_label(s)} passed" + (" (APPROVED)" if f.is_hard(s) else ""))
         need(re.search(rf"\[{re.escape(f.id)}\]|\b{re.escape(f.id)}\b", strip_noise(read(CHANGELOG))), f"CHANGELOG.md has an entry for {f.id}")
     elif stage == "learn":
         text = doc_ok("RETRO.md")
@@ -268,17 +303,28 @@ def check(f: Feature, stage: str) -> list[tuple[bool, str]]:
     return r
 
 
-def print_checks(f: Feature, stage: str) -> bool:
-    res = check(f, stage)
-    kind = "HARD GATE" if stage in HARD else "gate"
-    print(f"{f.id} · {NUM.get(stage, '--')} {stage.upper()} · {kind}")
+def gate_checks(f: Feature, stage: str) -> list[tuple[bool, str]]:
+    """Checks of the gate that closes `stage` for this feature's size (merged stages run all their checks)."""
+    names = f.flow[stage][0] if stage in f.flow else [stage]
+    out: list[tuple[bool, str]] = []
+    for n in names:
+        out += [(ok, f"[{n}] {msg}" if len(names) > 1 else msg) for ok, msg in check(f, n)]
+    return out
+
+
+def print_checks(f: Feature, stage: str, single: bool = False) -> bool:
+    res = check(f, stage) if single else gate_checks(f, stage)
+    hard = f.is_hard(stage) and not single
+    kind = "HARD GATE" if hard else "gate"
+    label = f"{NUM.get(stage, '--')} {stage.upper()}" if single else f.gate_label(stage).upper()
+    print(f"{f.id} · {label} · {kind} · size {f.size}")
     for ok, msg in res:
         print(f"  {'✅' if ok else '❌'} {msg}")
     passed = all(ok for ok, _ in res)
     if passed:
-        print("  → checks green" + (" — needs APPROVED from a named person" if stage in HARD else " — PASS can be recorded"))
+        print("  → checks green" + (" — needs APPROVED from a named person" if hard else " — PASS can be recorded"))
     else:
-        print("  → not ready" + ("" if stage in HARD else " (a named person may WAIVE with a reason)"))
+        print("  → not ready" + ("" if hard else " (a named person may WAIVE with a reason)"))
     return passed
 
 
@@ -290,7 +336,7 @@ def render(f: Feature, name: str, stage: str) -> bool:
     if dest.exists() or not (TEMPLATES / name).is_file():
         return False
     values = {"[[ID]]": f.id, "[[NNN]]": f.num, "[[TITLE]]": f.title, "[[DATE]]": today(),
-              "[[OWNER]]": f.meta.get("owner", "<owner>"), "[[STAGE]]": stage}
+              "[[OWNER]]": f.meta.get("owner", "<owner>"), "[[STAGE]]": stage, "[[SIZE]]": f.size}
     text = read(TEMPLATES / name)
     for k, v in values.items():
         text = text.replace(k, v)
@@ -309,7 +355,7 @@ def cmd_new(a) -> None:
     dest.mkdir()
     stage = "requirement" if a.req else "define"
     values = {"[[ID]]": fid, "[[NNN]]": num, "[[TITLE]]": a.title, "[[DATE]]": today(),
-              "[[OWNER]]": a.owner or "<owner>", "[[STAGE]]": stage}
+              "[[OWNER]]": a.owner or "<owner>", "[[STAGE]]": stage, "[[SIZE]]": a.size}
     files = ["STATE.md", "SPEC.md"] + (["REQ.md"] if a.req else [])
     for name in files:
         text = read(TEMPLATES / name)
@@ -317,7 +363,10 @@ def cmd_new(a) -> None:
             text = text.replace(k, v)
         out = f"REQ-{num}.md" if name == "REQ.md" else name
         (dest / out).write_text(text, encoding="utf-8")
-    print(f"created {dest.relative_to(AI.parent) if AI.parent in dest.parents else dest} (stage {stage})")
+    f = Feature(dest)
+    for name in DOCS[f.size].get(stage, []):
+        render(f, name, stage)
+    print(f"created {dest.relative_to(AI.parent) if AI.parent in dest.parents else dest} (stage {stage}, size {a.size})")
     print(f"next: {SKILL[stage]} {fid}")
 
 
@@ -329,8 +378,8 @@ def row_for(f: Feature) -> dict:
     except ValueError:
         age = 0
     stage = f.stage
-    nxt = "" if stage in {"done", "dropped"} else f"{NUM.get(stage, '--')} {stage}" + (" (hard)" if stage in HARD else "")
-    return {"id": f.id, "title": f.title, "stage": stage, "next_gate": nxt, "owner": f.meta.get("owner", ""),
+    nxt = "" if stage in {"done", "dropped"} else f.gate_label(stage) + (" (hard)" if f.is_hard(stage) else "")
+    return {"id": f.id, "title": f.title, "stage": stage, "size": f.size, "next_gate": nxt, "owner": f.meta.get("owner", ""),
             "risk": f.meta.get("risk", ""), "tasks_done": done, "tasks_total": len(tasks),
             "updated": f.meta.get("updated", ""), "days_since_update": age,
             "stale": age > STALE_DAYS and stage not in {"done", "dropped"}, "path": str(f.path)}
@@ -348,12 +397,12 @@ def cmd_board(a) -> None:
         return
     order = {s: i for i, s in enumerate(STAGES + ["done", "dropped"])}
     rows.sort(key=lambda r: (order.get(r["stage"], 99), r["id"]))
-    print("| ID | Feature | Stage → gate | Owner | Risk | Tasks | Updated |")
-    print("|---|---|---|---|---|---:|---|")
+    print("| ID | Feature | Size | Stage → gate | Owner | Risk | Tasks | Updated |")
+    print("|---|---|---|---|---|---|---:|---|")
     for r in rows:
         flag = " ⚠ stale" if r["stale"] else ""
         tasks = f"{r['tasks_done']}/{r['tasks_total']}" if r["tasks_total"] else "—"
-        print(f"| {r['id']} | {r['title']} | {r['next_gate'] or r['stage']} | {r['owner']} | {r['risk']} | {tasks} | {r['updated']}{flag} |")
+        print(f"| {r['id']} | {r['title']} | {r['size']} | {r['next_gate'] or r['stage']} | {r['owner']} | {r['risk']} | {tasks} | {r['updated']}{flag} |")
     counts = {}
     for r in rows:
         counts[r["stage"]] = counts.get(r["stage"], 0) + 1
@@ -363,7 +412,7 @@ def cmd_board(a) -> None:
 def cmd_show(a) -> None:
     f = find(a.feature)
     r = row_for(f)
-    print(f"# {f.id} — {f.title}\nstage: {f.stage} · owner: {r['owner']} · risk: {r['risk']} · updated: {r['updated']} · {f.path}")
+    print(f"# {f.id} — {f.title}\nstage: {f.stage} · size: {f.size} · owner: {r['owner']} · risk: {r['risk']} · updated: {r['updated']} · {f.path}")
     print("\nGate log:")
     for g in f.gate_log():
         print("  " + " · ".join(g))
@@ -372,7 +421,7 @@ def cmd_show(a) -> None:
         print("\nTasks (progress.md):")
         for t in tasks:
             print("  " + " | ".join(t[:4]))
-    if f.stage in STAGES:
+    if f.stage in f.flow:
         print()
         print_checks(f, f.stage)
         print(f"next: {SKILL[f.stage]} {f.id}")
@@ -380,10 +429,11 @@ def cmd_show(a) -> None:
 
 def cmd_check(a) -> None:
     f = find(a.feature)
-    stage = a.stage or f.stage
-    if stage not in STAGES:
-        die(f"{f.id} is '{stage}' — nothing to check")
-    sys.exit(0 if print_checks(f, stage) else 1)
+    if a.stage:  # one stage's own checks, whatever the size
+        sys.exit(0 if print_checks(f, a.stage, single=True) else 1)
+    if f.stage not in f.flow:
+        die(f"{f.id} is '{f.stage}' — nothing to check")
+    sys.exit(0 if print_checks(f, f.stage) else 1)
 
 
 def check_person(by: str) -> str:
@@ -399,44 +449,95 @@ def check_person(by: str) -> str:
 def cmd_gate(a) -> None:
     f = find(a.feature)
     stage, res = f.stage, a.result.upper()
-    if stage not in STAGES:
+    if stage not in f.flow:
         die(f"{f.id} is '{stage}' — no gate to record")
+    hard = f.is_hard(stage)
+    order = list(f.flow)
     by = check_person(a.by)
     if res not in {"PASS", "WAIVED", "APPROVED", "REJECTED"}:
         die("--result must be PASS, WAIVED, APPROVED or REJECTED")
-    if stage in HARD and res in {"PASS", "WAIVED"}:
-        die(f"{stage} is a HARD gate: only APPROVED (by a named person) or REJECTED")
-    if stage not in HARD and res == "APPROVED":
+    if hard and res in {"PASS", "WAIVED"}:
+        die(f"{f.gate_label(stage)} is a HARD gate: only APPROVED (by a named person) or REJECTED")
+    if not hard and res == "APPROVED":
         res = "PASS"
     if res in {"WAIVED", "REJECTED"} and not a.note:
         die(f"{res} needs --note with the reason")
-    green = all(ok for ok, _ in check(f, stage))
+    green = all(ok for ok, _ in gate_checks(f, stage))
     if res in {"PASS", "APPROVED"} and not green:
         print_checks(f, stage)
-        die(f"checks are not green — fix them first" + ("" if stage in HARD else " or record WAIVED with a reason"))
+        die(f"checks are not green — fix them first" + ("" if hard else " or record WAIVED with a reason"))
     if res == "REJECTED":
         back = a.back_to or stage
-        if back not in STAGES or STAGES.index(back) > STAGES.index(stage):
-            die(f"--back-to must be {stage} or an earlier stage")
+        if back not in order or order.index(back) > order.index(stage):
+            die(f"--back-to must be {stage} or an earlier stage of a {f.size} feature ({', '.join(order[:order.index(stage) + 1])})")
         new_stage = back
     else:
-        i = STAGES.index(stage)
-        new_stage = STAGES[i + 1] if i + 1 < len(STAGES) else "done"
+        new_stage = f.flow[stage][2]
     note = a.note or ("checks green" if res != "REJECTED" else "")
     if res == "REJECTED" and new_stage != stage:
         note += f" → back to {new_stage}"
     f.write_state(new_stage, [today(), stage, res, by, note])
-    if stage == "define" and res != "REJECTED":
+    if "define" in f.flow[stage][0] and res != "REJECTED":
         m = re.search(r"Level:\s*\**\s*(low|medium|high)\b", f.doc("SPEC.md"), flags=re.I)
         if m:  # keep STATE risk in sync with the approved spec
             f.state_file.write_text(re.sub(r"^risk:.*$", f"risk: {m.group(1).lower()}", f.text, count=1, flags=re.M), encoding="utf-8")
             f.text = read(f.state_file)
-    print(f"{f.id}: {NUM[stage]} {stage} {res} by {by} → stage {new_stage}")
-    for name in STAGE_DOCS.get(new_stage, []):
+    print(f"{f.id}: {f.gate_label(stage)} {res} by {by} → stage {new_stage}")
+    for name in DOCS[f.size].get(new_stage, []):
         if render(f, name, new_stage):
             print(f"created {name} from template")
-    if new_stage in STAGES:
+    if new_stage in f.flow:
         print(f"next: {SKILL[new_stage]} {f.id}")
+
+
+def cmd_next(a) -> None:
+    f = find(a.feature)
+    stage = f.stage
+    out = {"id": f.id, "size": f.size, "stage": stage}
+    if stage not in f.flow:
+        out.update(action="none", message=f"{f.id} is {stage} — nothing to do")
+    else:
+        green = all(ok for ok, _ in gate_checks(f, stage))
+        hard = f.is_hard(stage)
+        names = f.flow[stage][0]
+        out.update(gate=f.gate_label(stage), hard=hard, green=green, skill=f"{SKILL[stage]} {f.id}")
+        if not green:
+            missing = [msg for ok, msg in gate_checks(f, stage) if not ok]
+            out.update(action="work", missing=missing,
+                       message=f"run {SKILL[stage]} {f.id} — {len(missing)} check(s) open")
+        elif hard:
+            who = next((APPROVER[n] for n in ("ship", "review", "plan") if n in names), "a named person")
+            out.update(action="await_approval", approver=who,
+                       message=f"checks green — HARD gate {f.gate_label(stage)} waits for APPROVED by {who}")
+        else:
+            nxt = f.flow[stage][2]
+            out.update(action="record_pass", then=(f"{SKILL[nxt]} {f.id}" if nxt in f.flow else "done"),
+                       message=f"checks green — record PASS (flow.py gate {f.id} --result PASS --by <you>), then {SKILL.get(nxt, 'done')}")
+    if a.json:
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+    else:
+        print(f"{f.id} · size {f.size} · stage {stage}: {out['message']}")
+        for m in out.get("missing", []):
+            print(f"  ❌ {m}")
+
+
+def cmd_size(a) -> None:
+    f = find(a.feature)
+    by = check_person(a.by)
+    if a.size == f.size:
+        die(f"{f.id} is already {a.size}")
+    if f.stage not in {"requirement", "define", "plan"}:
+        die(f"{f.id} is at {f.stage}: size can change only before Build — use "
+            f"'gate {f.id} --result REJECTED --back-to define' first (change control, lifecycle.md §5)")
+    stage = "define" if f.stage == "plan" and a.size == "lite" else f.stage  # lite has no separate plan stage
+    f.text = re.sub(r"^size:.*$", f"size: {a.size}", f.text, count=1, flags=re.M) if re.search(r"^size:", f.text, flags=re.M) \
+        else re.sub(r"^(stage:.*)$", rf"\1\nsize: {a.size}", f.text, count=1, flags=re.M)
+    f.write_state(stage, [today(), "size", f"{f.size} → {a.size}", by, a.note])
+    f = Feature(f.path)
+    for name in DOCS[f.size].get(stage, []) + (["CONTRACT.md", "PLAN.md"] if stage == "plan" else []):
+        if render(f, name, stage):
+            print(f"created {name} from template")
+    print(f"{f.id}: size {a.size}, stage {stage}. next: {SKILL[stage]} {f.id}")
 
 
 def cmd_doc(a) -> None:
@@ -699,6 +800,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description="Feature lifecycle helper — see .ai/workflows/lifecycle.md")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("new"); s.add_argument("title"); s.add_argument("--owner"); s.add_argument("--req", action="store_true")
+    s.add_argument("--size", choices=list(FLOWS), default="full")
     s.set_defaults(fn=cmd_new)
     s = sub.add_parser("board"); s.add_argument("--all", action="store_true"); s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_board)
@@ -707,6 +809,9 @@ def main() -> None:
     s = sub.add_parser("gate"); s.add_argument("feature"); s.add_argument("--result", required=True)
     s.add_argument("--by", required=True); s.add_argument("--note", default=""); s.add_argument("--back-to", choices=STAGES)
     s.set_defaults(fn=cmd_gate)
+    s = sub.add_parser("next"); s.add_argument("feature"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=cmd_next)
+    s = sub.add_parser("size"); s.add_argument("feature"); s.add_argument("size", choices=list(FLOWS))
+    s.add_argument("--by", required=True); s.add_argument("--note", required=True); s.set_defaults(fn=cmd_size)
     s = sub.add_parser("doc"); s.add_argument("feature"); s.add_argument("name", help="PLAN, CONTRACT, TEST-REPORT, REVIEW-REPORT, RETRO, REQ")
     s.set_defaults(fn=cmd_doc)
     s = sub.add_parser("drop"); s.add_argument("feature"); s.add_argument("--by", required=True); s.add_argument("--note", required=True)
