@@ -12,7 +12,12 @@
 | `/{{PREFIX}}-status report` | repo or workspace | Weekly report (table by person), saved as `.ai/reports/weekly/<year>-W<week>.md`; plus a draft in the client's language on request (not saved) |
 | `/{{PREFIX}}-status note <TASK> <text>` | repo or workspace | Adds a status note at the top of `log/<TASK>.md`; `→ <name>:` leaves a reminder for someone |
 | `/{{PREFIX}}-report [--dry-run] [--date YYYY-MM-DD]` | repo or workspace | End of day: note per task, `progress.md` (if status changed), `status/<name>.md`, facts, `PROJECT-STATUS.md` + summary, weekly report (Fridays), prints the daily report + pending push commands (never pushes) |
+| `/{{PREFIX}}-flow [F<NNN> \| board \| approve \| reject \| waive]` | repo or workspace | Feature board, what blocks a gate, records gate results (approvals only from the named person) |
+| `/{{PREFIX}}-req` · `-define` · `-plan` | repo or workspace | Stages 00 · 01 · 02 (hard gate): verbatim request, SPEC, CONTRACT + PLAN + task rows |
+| `/{{PREFIX}}-build F<NNN>-n` · `-test` · `-review` | repo | Stages 03 · 04 · 05 (hard gate): implement one task, AC → test report, review + security report |
+| `/{{PREFIX}}-ship` · `-learn` | repo or workspace | Stages 06 (hard gate) · 07: CHANGELOG + go / no-go, retro + knowledge updates |
 | "use the code-reviewer agent to review the diff" | repo | Reviews the diff against `.ai/rules.md` (report only) |
+| "use the security-reviewer agent on the diff" | repo | Security review (report only) |
 
 ## Workspace scripts
 
@@ -26,6 +31,7 @@
 | `<ws>/scripts/merge-table-rows.py` | called by git | Row-level merge for `progress.md`, `plan.md` |
 | `<ws>/scripts/doctor.sh [repo]` | — | Installation check (read-only) |
 | `.ai/scripts/gen-codebase-map.sh <dir> <depth>` | from the code repo root | Writes the directory tree into `codebase-map.md` |
+| `python3 .ai/scripts/flow.py new\|board\|show\|check\|gate\|doc\|drop` | repo or workspace (`overlay/.ai/…`) | Feature lifecycle — [08](08-feature-lifecycle.md) |
 
 ## Git hooks (in `<repo>/.git/hooks/`)
 

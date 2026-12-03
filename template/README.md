@@ -6,7 +6,7 @@ This repo holds everything the team (people + Claude Code / other AI tools) need
 
 **New member:** follow [SETUP.md](SETUP.md) (~15 minutes), check with `scripts/doctor.sh`.
 
-**Detailed docs:** [docs/](docs/README.md) — dev guide, manager guide, status & sync, maintenance, command reference, troubleshooting.
+**Detailed docs:** [docs/](docs/README.md) — dev guide, manager guide, status & sync, maintenance, command reference, troubleshooting, feature lifecycle.
 
 ## Layout
 
@@ -17,7 +17,7 @@ This repo holds everything the team (people + Claude Code / other AI tools) need
 ├── .claude/skills/{{PREFIX}}-status/  ← copy for sessions opened here (kept current by sync.sh)
 ├── install.sh              ← installs into a {{CODE_REPO}} checkout
 ├── SETUP.md                ← setup guide for new members
-├── docs/                   ← detailed guides by role (01–07)
+├── docs/                   ← detailed guides by role (01–08)
 ├── scripts/sync.sh         ← copy agents/skills; --check; collect
 ├── scripts/doctor.sh       ← installation check (read-only)
 ├── scripts/share.sh        ← commit .ai/ → pull --rebase → push (runs automatically on code push)
@@ -27,8 +27,8 @@ This repo holds everything the team (people + Claude Code / other AI tools) need
     ├── CLAUDE.md           ← linked → repo: loads AGENTS.md, .ai/TEAM.md, .ai/STATUS.md, .ai/PROJECT-STATUS-SUMMARY.md
     ├── AGENTS.md           ← linked → repo: repo overview + mandatory rules + how to find/record information
     ├── .claude/            ← copied → repo
-    │   ├── agents/         ← code-reviewer (+ project-specific agents)
-    │   └── skills/         ← {{PREFIX}}-status, {{PREFIX}}-report (+ project-specific skills)
+    │   ├── agents/         ← code-reviewer, security-reviewer (+ project-specific agents)
+    │   └── skills/         ← {{PREFIX}}-status, {{PREFIX}}-report, {{PREFIX}}-flow + one per lifecycle stage (req, define, plan, build, test, review, ship, learn)
     └── .ai/                ← linked → repo
         ├── TEAM.md  INDEX.md  STATUS.md      ← ★ always read / index / imports status/<name>.md
         ├── status/<name>.md                  ← session notes, one file per person
@@ -37,6 +37,9 @@ This repo holds everything the team (people + Claude Code / other AI tools) need
         ├── memory/facts.md                   ← ★ non-obvious findings, recorded by the AI
         ├── rules.md                          ← coding rules for the AI
         ├── context/01-org  02-team  03-project
+        ├── workflows/lifecycle.md            ← ★ the 8-stage feature process (gates, hard gates)
+        ├── features/F<NNN>-<slug>/           ← one folder per feature: STATE, REQ, SPEC, CONTRACT, PLAN, reports, RETRO
+        ├── CHANGELOG.md  scripts/flow.py     ← shipped changes · board / gate checks
         ├── decisions/  playbooks/  templates/  workflows/  governance/  retros/
         ├── tasks/{{TRACK}}/                  ← progress.md, plan.md, log/<TASK>.md, runs/<name>/
         ├── reports/weekly/                   ← weekly reports (readable on the remote without AI)
@@ -56,5 +59,6 @@ Linked = editing in the repo edits the workspace file directly. Copied = needs `
 | Editing agents / skills / docs, maintenance schedule | [docs/05 — Maintenance](docs/05-maintenance.md) |
 | Every command, script, option | [docs/06 — Command reference](docs/06-command-reference.md) |
 | Something is broken | [docs/07 — Troubleshooting](docs/07-troubleshooting.md) |
+| Taking a request from client to release (8 stages, gates) | [docs/08 — Feature lifecycle](docs/08-feature-lifecycle.md) |
 
 Each topic is written in **one** file above; the others only point to it (source table: [docs/05](docs/05-maintenance.md#one-source-per-topic)).

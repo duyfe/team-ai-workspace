@@ -8,6 +8,7 @@
 | Nobody knows how far others' tasks are | Commits are logged into the task log automatically; ask `/{{PREFIX}}-status` or read `progress.md` on the remote |
 | Managers chase each dev to write a report | `/{{PREFIX}}-status report` summarises by person and month; weekly reports are saved |
 | Everyone writes their own end-of-day report | `/{{PREFIX}}-report` collects commits, drafts task notes + status + daily report |
+| Requests turn into code without a checked spec, tests miss criteria, lessons are lost | 8-stage feature lifecycle with gates: verbatim request → spec with ACs → approved plan → traced build → AC-complete tests → review → human-approved release → retro into knowledge |
 | Agents and skills live on one person's machine | Shared agents and skills, installed by `install.sh` |
 
 The workspace does **not** depend on anyone's personal KB or notes (ADR-0001). Personal sources go into each person's `CLAUDE.local.md`.
@@ -54,7 +55,9 @@ flowchart LR
 | `context/`, `decisions/`, `playbooks/` | `.ai/` | Technical context, decisions (ADRs), shared ways of working |
 | `/{{PREFIX}}-status` | skill | Status questions, snapshot update, weekly report, task notes |
 | `/{{PREFIX}}-report` | skill | End of day: task notes, status, daily report |
-| `code-reviewer` | agent | Reviews a diff against `.ai/rules.md` before human review |
+| `workflows/lifecycle.md`, `features/F<NNN>-*/` | `.ai/` | 8-stage feature lifecycle with gates; one folder per feature ([08](08-feature-lifecycle.md)) |
+| `/{{PREFIX}}-flow` + `/{{PREFIX}}-req`…`/{{PREFIX}}-learn` | skills | Board and gates; one skill per stage |
+| `code-reviewer`, `security-reviewer` | agents | Review a diff against `.ai/rules.md` / the spec, and for security, before human review |
 
 ## Status data flow
 
@@ -77,6 +80,6 @@ Details: [04 — Status & sync](04-status-and-sync.md).
 ## Principles
 
 1. Files in the workspace are the source of truth; `PROJECT-STATUS.md` is only a view.
-2. The AI drafts, analyses, tests; people decide, review, commit, push, deploy.
+2. The AI drafts, analyses, tests; people decide, review, commit, push, deploy — and approve hard gates.
 3. No secrets (`.env*`, tokens, credentials) in the AI, logs or documents.
 4. Anything found once is written down (`facts.md`, task log) so nobody has to find it again.

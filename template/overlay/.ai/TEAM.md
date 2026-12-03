@@ -14,7 +14,7 @@
 
 | Name  | Git username             | Role     | Owns                  | Contact when                      |
 | ----- | ------------------------ | -------- | --------------------- | --------------------------------- |
-| An    | `An Nguyen`, `an.nguyen` | FE Dev   | <code area>           | Hot file `<path>`                 |
+| An    | `An Nguyen`, `an.nguyen` | FE Dev · Tech Lead | <code area>           | Hot file `<path>`                 |
 | Binh  | `binh.tran`              | BE Dev   | <code area>, CI/CD    | Hot file `.github/**`             |
 | Chi   | —                        | CTL / PM | Management, client communication, testing, acceptance | Scope, client feedback, priorities |
 
@@ -31,6 +31,7 @@ Monthly assignments: `.ai/tasks/{{TRACK}}/plan.md`. Budget: <e.g. at most N MD/m
 ## 4. How the team works
 
 - **Status questions:** `/{{PREFIX}}-status` (or plain words). Without AI: `.ai/tasks/{{TRACK}}/progress.md` and `.ai/reports/weekly/` on the workspace remote. Overall picture: `.ai/PROJECT-STATUS.md` — updated by the AI with `/{{PREFIX}}-status update`, never edited by hand.
+- **Features (client requests, new functions):** follow the 8-stage lifecycle `.ai/workflows/lifecycle.md` — 00 `/{{PREFIX}}-req` → 01 `/{{PREFIX}}-define` → 02 `/{{PREFIX}}-plan` (hard gate) → 03 `/{{PREFIX}}-build` → 04 `/{{PREFIX}}-test` → 05 `/{{PREFIX}}-review` (hard gate) → 06 `/{{PREFIX}}-ship` (hard gate) → 07 `/{{PREFIX}}-learn`. Board and gates: `/{{PREFIX}}-flow`. Hard gates are approved only by a named person, never by the AI; no code before Plan is approved.
 - **Task status:** only in `.ai/tasks/{{TRACK}}/progress.md` §2; everyone edits only their own task rows; never edit the counts in §1 by hand (`/{{PREFIX}}-status` computes them). Put your name on the task row **before** creating the branch so two people never take the same task (the `post-commit` hook warns when a task is not claimed by you). Keep the "Evidence" cell short (PR + what is left). Two people editing different rows (even adjacent) merge automatically; only the same row conflicts. Task timeline (automatic commits + notes): `.ai/tasks/{{TRACK}}/log/<TASK>.md`.
 - **Session notes:** one file per person, `.ai/status/<name>.md` (`STATUS.md` only imports them). `facts.md` and `log/*.md` merge as union on pull (`.gitattributes`), so they rarely conflict.
 - **Commits:** branch `feature/<area>-<task-id>` or `[TASK]` in the message → the hook logs it into the task log; pushing code shares the workspace automatically.

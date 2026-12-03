@@ -34,7 +34,7 @@ ai-workspace/
 ├── init.sh          ← creates a new workspace from template/
 └── template/        ← complete workspace, still holding {{…}} variables and __PREFIX__ / __TRACK__ names
     ├── README.md, SETUP.md, CLAUDE.md, install.sh, .gitignore, .gitattributes
-    ├── docs/        ← 01 overview · 02 dev guide · 03 manager guide · 04 status & sync · 05 maintenance · 06 commands · 07 troubleshooting
+    ├── docs/        ← 01 overview · 02 dev guide · 03 manager guide · 04 status & sync · 05 maintenance · 06 commands · 07 troubleshooting · 08 feature lifecycle
     ├── scripts/     ← sync.sh, share.sh, doctor.sh, merge-table-rows.py, hooks/post-commit, hooks/pre-push
     └── overlay/     ← installed into the code repo: CLAUDE.md, AGENTS.md, .claude/{agents,skills}, .ai/
 ```
@@ -50,7 +50,9 @@ Per-file detail: `template/README.md` (the workspace's own README once created).
 | `PROJECT-STATUS.md` + preloaded summary | Generated per machine by the status skill (created from its layout when missing), never committed |
 | `tasks/<track>/progress.md`, `plan.md`, `log/`, `runs/` | Keep the column order of the progress §2 tables: the hook reads them |
 | Skills `/pj-status`, `/pj-report` (default prefix) | Status Q&A, snapshot, weekly report, task notes; end-of-day wrap-up |
-| Agent `code-reviewer` | Reviews a diff against `.ai/rules.md`, report only |
+| Feature lifecycle: `workflows/lifecycle.md`, `features/`, `templates/feature/`, `scripts/flow.py`, `CHANGELOG.md` | 8 stages (00 Requirement → 07 Learn) with soft gates and hard gates (Plan, Review, Ship); `flow.py` creates feature folders, keeps the board, runs gate checks and is the only writer of stage / gate log |
+| Skills `/pj-flow` + `/pj-req`, `-define`, `-plan`, `-build`, `-test`, `-review`, `-ship`, `-learn` | Board and gates; one skill per stage, each ending with the gate (the AI never approves hard gates) |
+| Agents `code-reviewer`, `security-reviewer` | Review a diff against `.ai/rules.md` / the feature spec, and for security; report only |
 | `context/`, `decisions/`, `governance/`, `playbooks/`, `templates/`, `workflows/`, `retros/` | Skeleton + sample content; 2 ADRs (separate workspace repo, task log + share) |
 | Not included | Framework-specific skills / agents / rules — add your project's own under `overlay/.claude/` and `overlay/.ai/` |
 
@@ -78,6 +80,29 @@ Tip: open Claude Code in the new workspace and ask it to read the code repo and 
 
 Create a fake code repo `demo-app` next to it (`git init`), run `install.sh`, `doctor.sh`, commit on a branch `feature/x-A-1` → check `overlay/.ai/tasks/main/log/A-1.md`.
 
+Automated tests of the feature lifecycle script (`flow.py`: numbering, gate checks per stage, hard gates, who may approve, board) — stdlib only, builds a workspace with `init.sh` in a temp folder:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+Run them after any change to `flow.py`, the feature templates (`overlay/.ai/templates/feature/`) or `init.sh`. A rule changed in `workflows/lifecycle.md` §3 → change the check in `flow.py` and its test together.
+
 ## Updating the template
 
 When a workspace built from it improves a script / skill: change it in `template/`, keep the `{{…}}` variables, rerun "Testing the template". Existing workspaces do not pick up new versions automatically — compare and copy what you need (`diff -ru`).
+
+## Feature lifecycle (design notes)
+
+The 8 stages and their gates come from spec-driven AI toolkits, adapted to a multi-person team that shares state through git:
+
+| Idea | Taken from | Here |
+|---|---|---|
+| Spec is the contract; specify → plan → tasks → implement, each a command | GitHub Spec Kit (`/speckit.specify`, `.plan`, `.tasks`, `.implement`, `specs/NNN-feature/`) | One skill per stage, `features/F<NNN>-<slug>/`, numbered folders |
+| Clarify / analyze before planning | Spec Kit `/speckit.clarify`, `/speckit.analyze` | Open questions block Define; Plan readiness review as FE / BE / QA |
+| Requirements → design → tasks with traceable criteria | Kiro specs (EARS requirements, `tasks.md`) | AC-n in Given / When / Then; tasks list the ACs they cover; commits carry `Task:` / `Refs: AC-n` |
+| Role hand-offs, QA gate | BMAD method (analyst → PM → architect → dev → QA) | Gate owners per stage; hard gates need a named human |
+| One rules file every agent reads | KB project (`AGENTS.md` as single source) | `workflows/lifecycle.md` is the only process source; skills point to it |
+| Generated views are not committed | KB project (index rebuilt per machine) | Board computed by `flow.py` / `PROJECT-STATUS.md`; only sources (`STATE.md`, docs) are shared |
+
+Deterministic checks live in `flow.py` (not in prompts), so a gate cannot be "passed" by an AI saying so.

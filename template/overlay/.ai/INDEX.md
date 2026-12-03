@@ -19,6 +19,17 @@
 | `AGENTS.md` | Repo overview, mandatory rules, dev commands | Any coding (preloaded) |
 | `.ai/rules.md` | Detailed coding rules | Writing / reviewing code |
 
+## Feature lifecycle (00 Requirement → 07 Learn)
+| File | Content | Read when |
+|---|---|---|
+| `.ai/workflows/lifecycle.md` | **The process**: 8 stages, gates / hard gates, checklists, traceability, change control | Any feature work, any gate |
+| `.ai/features/README.md` | Layout of a feature folder | Creating / finding a feature |
+| `.ai/features/F<NNN>-<slug>/STATE.md` | Stage + gate log of one feature (written by `flow.py`) | "Where is feature X?" |
+| `.ai/features/F<NNN>-<slug>/{REQ-<NNN>,SPEC,CONTRACT,PLAN,TEST-REPORT,REVIEW-REPORT,RETRO}.md` | Stage outputs | Working on that stage |
+| `.ai/templates/feature/*` | Templates of the stage outputs (used by `flow.py`) | Changing a template |
+| `.ai/scripts/flow.py` | `new`, `board`, `show`, `check`, `gate`, `doc`, `drop` | Board, gate checks |
+| `.ai/CHANGELOG.md` | Released changes by feature (stage 06) | Release notes, "what shipped" |
+
 ## {{TRACK}}
 | File | Content | Read when |
 |---|---|---|
@@ -54,10 +65,10 @@
 |---|---|---|
 | `.ai/playbooks/README.md` | Shared playbooks / commands / agents | Starting a familiar kind of work |
 | `.ai/workflows/ai-workflow-map.md` | What people / AI do at each step | Unsure how far the AI may go |
-| `.ai/templates/*` | PR, bug, handoff, spec templates | Creating a new document |
+| `.ai/templates/*` | PR, bug, handoff templates; `feature/` = lifecycle documents | Creating a new document |
 | `.ai/governance/*` | AI usage policy, review checklist for AI code | Reviewing AI code, handling data |
 | `.ai/retros/metrics.md` | Actual MD, quality metrics | Month end, retro |
-| `.claude/agents/*`, `.claude/skills/*` | Shared agents and skills (`/{{PREFIX}}-status`, `/{{PREFIX}}-report`) | Which agent does what |
+| `.claude/agents/*`, `.claude/skills/*` | Shared agents (`code-reviewer`, `security-reviewer`) and skills (`/{{PREFIX}}-status`, `/{{PREFIX}}-report`, `/{{PREFIX}}-flow` + one per stage) | Which agent does what |
 
 ## Search by tag
 ```bash

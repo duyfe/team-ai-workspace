@@ -7,6 +7,7 @@ This workspace keeps the {{PROJECT}} project's information and status for the AI
 
 - Documents: `overlay/.ai/` (it is `.ai/` inside the code repo). Index: `overlay/.ai/INDEX.md`.
 - Status: `/{{PREFIX}}-status`, `/{{PREFIX}}-status update`, `/{{PREFIX}}-status report`, or ask in plain words.
+- Features: `/{{PREFIX}}-flow` (board, gates), stages `/{{PREFIX}}-req`, `-define`, `-plan`, `-ship`, `-learn` work here; build / test / review need the code repo. Process: `overlay/.ai/workflows/lifecycle.md`.
 - There is no source code here: questions that need the code → say a session in `{{CODE_REPO}}` is needed.
 - Recording information (facts, task notes, `status/<name>.md`): follow `TEAM.md` §4–§5 (loaded below; `.ai/…` paths are `overlay/.ai/…` here).
 - Editing the workspace itself (scripts, skills, docs): follow `docs/05-maintenance.md`. Never write secrets; do not edit `overlay/.claude/` unless asked.

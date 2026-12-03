@@ -1,0 +1,87 @@
+---
+title: Feature lifecycle — 8 stages with gates
+tags: [process, lifecycle, gate, spec, plan, test, review, release, retro]
+updated: {{TODAY}}
+status: active
+---
+**TL;DR:** Every feature / change request moves through 8 stages (00 Requirement → 07 Learn) in `.ai/features/F<NNN>-<slug>/`. Each stage ends at a gate: a **gate** (soft) passes when the checks pass, or a named person waives the gaps; a **hard gate** (Plan, Review, Ship) needs all checks green **and** an APPROVED record from a named person — the AI never approves. `python3 .ai/scripts/flow.py` runs the checks and keeps the board. Skills: `/{{PREFIX}}-flow` (board, next step, gates) + one skill per stage.
+
+# Feature lifecycle — {{PROJECT}}
+
+> This file is the **only source** of the process. Skills, docs and agents link here instead of repeating it. Change the process here (PR in `{{WS_NAME}}`), then adjust `flow.py` checks if a rule changes.
+> Inspired by spec-driven toolkits (GitHub Spec Kit: specify → plan → tasks → implement; Kiro specs; BMAD story files): the spec is the contract, code traces back to it, gates stop drift.
+
+## 1. The 8 stages
+
+| # | Stage | Gate | Goal | Output (in `features/F<NNN>-<slug>/`) | Skill | Exit owner (A) |
+|---|---|---|---|---|---|---|
+| 00 | REQUIREMENT | gate · optional | Record the client's request **verbatim**. Not confirmed by the client → no spec yet | `REQ-<NNN>.md` | `/{{PREFIX}}-req` | CTL / PM |
+| 01 | DEFINE | gate | Turn the request into a spec with **testable acceptance criteria** (AC) and a risk rating | `SPEC.md` | `/{{PREFIX}}-define` | CTL / PM |
+| 02 | PLAN | **hard gate** | Check the spec is clear enough for FE, BE and QA; agree the contract; split into ordered tasks | `CONTRACT.md` · `PLAN.md` + task rows in `progress.md` | `/{{PREFIX}}-plan` | Tech Lead |
+| 03 | BUILD | gate | AI implements the approved plan task by task; every change states its source (task + AC) | build status = the feature's task rows in `progress.md` + `log/<TASK>.md` | `/{{PREFIX}}-build` | Dev |
+| 04 | TEST | gate | Every AC has a matching test with a real result — no AC left out | `TEST-REPORT.md` | `/{{PREFIX}}-test` | QA / Dev |
+| 05 | REVIEW | **hard gate** | Check against the spec, adversarial review, security check; every finding has a clear verdict | `REVIEW-REPORT.md` | `/{{PREFIX}}-review` | Reviewer (not the author) |
+| 06 | SHIP | **hard gate** | Verify every gate passed, summarise the change. **A person decides the release** | entry in `.ai/CHANGELOG.md` | `/{{PREFIX}}-ship` | CTL / PM |
+| 07 | LEARN | gate | Retro is mandatory. Business and system lessons go back into project knowledge | `RETRO.md` + updates to `memory/facts.md`, `rules.md`, `context/`, `decisions/` | `/{{PREFIX}}-learn` | Feature owner |
+
+Stage values in `STATE.md`: `requirement → define → plan → build → test → review → ship → learn → done` (also `dropped`). A feature created without a request file starts at `define`.
+
+## 2. Gates
+
+| Kind | Stages | Passes when | Results allowed |
+|---|---|---|---|
+| **Gate** (soft) | 00, 01, 03, 04, 07 | `flow.py check` is all green → `PASS`; or a named team member accepts the gaps → `WAIVED` with the reason | `PASS`, `WAIVED`, `REJECTED` |
+| **Hard gate** | 02, 05, 06 | `flow.py check` is all green **and** a named person approves → `APPROVED`. No waiver | `APPROVED`, `REJECTED` |
+
+Rules:
+1. Gates are recorded only with `flow.py gate` (it re-runs the checks, writes the "Gate log" row in `STATE.md` and moves the stage). Never edit `stage:` by hand.
+2. **The AI never approves or waives on its own.** `APPROVED` / `WAIVED` are written only after that person says so in the conversation (or in a PR / chat message they point to), with `--by <their TEAM.md name>`. `PASS` may be recorded by the AI for the person running the session.
+3. Hard-gate approvers: Plan → Tech Lead (CTL / PM agrees the scope); Review → a reviewer who did not write the code; Ship → CTL / PM (the person accountable to the client).
+4. `REJECTED --back-to <stage>` sends the feature back (e.g. Test FAIL → `build`, Review must-fix → `build`, scope changed → `define`). Earlier outputs stay; fix them, rerun the gate.
+5. A gate passed earlier is invalid when its input changes: SPEC changed after Plan → back to `define` (§5).
+
+## 3. Gate checklists (what `flow.py check` verifies, plus what people judge)
+
+| Stage | Automatic checks (`flow.py check`) | Human judgement |
+|---|---|---|
+| 00 Requirement | `REQ-<NNN>.md` exists; "Verbatim request" not empty; `Client confirmed: yes` | Is it really what the client said (no paraphrase)? |
+| 01 Define | `SPEC.md` has no `<…>` / `TODO` placeholders; ≥1 `**AC-n**`; risk `Level: low\|medium\|high`; no unchecked item under "Open questions"; links the REQ when one exists | Each AC is testable (Given / When / Then, observable result); scope / out-of-scope clear |
+| 02 Plan | `CONTRACT.md` + `PLAN.md` without placeholders; ≥1 task `F<NNN>-n`; every AC of SPEC appears in PLAN; every task has a row in `progress.md`; all "Readiness" boxes ticked (FE / BE / QA) | Order and dependencies make sense; estimates agreed by the people doing them; high risk has a mitigation |
+| 03 Build | Every task of the feature in `progress.md` is ✅ or ⛔, at least one ✅ | PRs merged / reviewed per DoD (`context/02-team/definition-of-done.md`) |
+| 04 Test | `TEST-REPORT.md` has a row for **every** AC of SPEC, all `PASS` (a `FAIL` or `NOT RUN` blocks; only a person may waive `NOT RUN` with a reason) | Tests really exercise the AC; evidence is real output |
+| 05 Review | `REVIEW-REPORT.md` without placeholders; every AC `met` in "Spec compliance"; "Security" section filled; every finding has a verdict; no `must` finding left other than `Fixed` / `False positive` | Adversarial: what breaks it, what was not asked but matters |
+| 06 Ship | Gates 01–05 passed (Plan, Review approved); `.ai/CHANGELOG.md` has an entry with the feature ID | Go / no-go, release window, rollback path, client communication |
+| 07 Learn | `RETRO.md` without placeholders; "Knowledge updates" lists ≥1 item (or `none — <reason>`) | Lessons are specific and stored where the AI will find them next time |
+
+## 4. Traceability (every change states its source)
+
+- IDs: feature `F<NNN>` (folder `features/F<NNN>-<slug>/`), request `REQ-<NNN>`, criteria `AC-n` (per feature), tasks `F<NNN>-n`, review findings `R-n`.
+- Tasks of a feature live in `tasks/{{TRACK}}/progress.md` §2 under the group `### F<NNN> — <feature title>` (columns unchanged) — `progress.md` stays the only place for task status; `PLAN.md` holds the detail (ACs covered, files, dependencies).
+- Branch `feature/<area>-F<NNN>-n`; commit trailer `Task: F<NNN>-n` and `Refs: AC-2, AC-3` (the hook logs commits into `log/F<NNN>-n.md`).
+- Code that no task / AC asks for = scope creep: the AI stops and asks (add an AC through change control, or drop it).
+
+## 5. Change control
+
+| Change | What happens |
+|---|---|
+| Client changes the request before Plan is approved | Update `REQ` (new verbatim block, dated) and `SPEC`; re-run the Define gate |
+| Client changes the request after Plan is approved | `flow.py gate F<NNN> --result REJECTED --back-to define --by <name> --note "CR: …"`; update SPEC "Change log", re-plan, re-approve Plan. Tasks already done stay ✅ if still valid |
+| A task needs work outside its AC during Build | Stop, record a question in `progress.md` §5 (Decisions), continue only after the answer |
+| Bug found in Test / Review | `REJECTED --back-to build`; fix in a task (`F<NNN>-n` new row or reopen), re-test |
+
+## 6. Size: full vs lite
+
+Small changes (≤ 0.5 MD, no new interface, low risk) still go through every gate, but each document may be short: `CONTRACT.md` may be `N/A — <reason>`, PLAN one task, TEST-REPORT the AC rows only. Hotfixes in production: fix first under the incident process, then open a feature at `test` with the gates recorded afterwards (`WAIVED` with the incident link) — never skip Review and Learn.
+
+## 7. Who sees what
+
+| Need | Where |
+|---|---|
+| All features and their stage | `/{{PREFIX}}-flow` (board) or `python3 .ai/scripts/flow.py board` |
+| One feature: stage, gate log, tasks, what is missing | `/{{PREFIX}}-flow F<NNN>` · `flow.py show F<NNN>` |
+| Without AI, on the workspace remote | `features/F<NNN>-*/STATE.md` (stage + gate log), weekly report "Features" section |
+| Project picture | `/{{PREFIX}}-status` — `PROJECT-STATUS.md` §1b "Features by stage" |
+
+## 8. Not delegated to the AI
+
+Approving hard gates, waiving soft gates, confirming a client request, deciding scope / priority, releasing, communicating officially with the client (the AI drafts only).

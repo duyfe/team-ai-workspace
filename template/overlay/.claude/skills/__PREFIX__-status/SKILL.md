@@ -28,6 +28,7 @@ Sources, in order of authority (they win over `PROJECT-STATUS.md` when they disa
 | `$T/log/<TASK>.md` | Per-task timeline: commits (written by the post-commit hook) + notes from the dev / AI (state, what is left, blockers) |
 | `$T/runs/<name>/report.md` | Results of long runs (skills, analyses) |
 | `$AI/status/<name>.md` (one file per person, imported by `$AI/STATUS.md`) | Latest sessions: done / in progress / blocked |
+| `$AI/features/F<NNN>-*/STATE.md` via `python3 $AI/scripts/flow.py board --json` / `show F<NNN>` | Feature lifecycle: stage, gate log, waiting approvals (process: `$AI/workflows/lifecycle.md`) |
 | `$AI/TEAM.md` | People, roles, git aliases |
 | `git log` of `{{CODE_REPO}}` (only when the session is in the repo) | What actually landed |
 
@@ -50,6 +51,7 @@ Sources, in order of authority (they win over `PROJECT-STATUS.md` when they disa
 1. Read the full `$AI/PROJECT-STATUS.md` (the preloaded summary is not enough). Answer from it when it covers the question.
 2. Need detail or a specific task / person → open only the matching source section.
    - "How far is task X?" → progress row of X + `log/X.md` (latest note first, then last commits: date, who, what) + related run reports. Answer: status · done · remaining · blocked · last commit (date, who) · sources.
+   - "Where is feature F<NNN> / the login feature?" → `python3 $AI/scripts/flow.py show F<NNN>`: stage, gate log, ❌ items blocking the gate, who must act next.
    - "What is <person> working on?" → tasks assigned in `plan.md` for the current month + logs where that person committed in the last 7 days + their `status/<name>.md`.
 3. Every answer ends with `Sources:` the files used and their "updated" date.
 4. Staleness check — say so in one line and suggest `/{{PREFIX}}-status update` when:
@@ -81,6 +83,7 @@ sources:
 > **Managed by the AI.** Updated with `/{{PREFIX}}-status update`. Do not edit numbers by hand — fix the sources and rerun. Each machine generates its own copy (not committed).
 
 ## 1. Overview
+## 1b. Features by stage
 ## 2. This month / next month
 ## 3. By person
 ## 4. Decisions needed
@@ -92,6 +95,7 @@ sources:
 | Section | Rule |
 |---|---|
 | 1 Overview | Task counts from the status column of progress §2 (✅ 🟡 ❓ ⛔ ⬜), total and per group — progress §1 only holds the plan (task count, MD plan per group), never counts; MD done by plan = sum of the `plan.md` "Monthly assignments" MD of ✅ tasks, per group; MD actual from the `plan.md` actuals table; current month and milestone from `plan.md`; runs = folders in `runs/` with `report.md` |
+| 1b Features by stage | `flow.py board --json`: one row per open feature (ID, title, stage → next gate, owner, tasks ✅/total, updated, ⚠ stale); then counts per stage; then **waiting for approval** = features at `plan` / `review` / `ship` whose `flow.py check` is green (name who must approve, `lifecycle.md` §2.3); waiting on client = stage `requirement` with `Client confirmed: pending`. Copy waiting items into §4 |
 | 2 This month / next month | Current and next month rows of the `plan.md` assignment table and milestones |
 | 3 By person | Every member of `TEAM.md`: plan rows + task logs (last commit, latest note) + 🟡 rows in progress + `status/<name>.md`; unanswered handoff notes (§1) addressed to the person go into "Waiting on" |
 | 4 Decisions needed | progress §5 "Open" + ADRs with status Proposed + "Blockers / decisions needed" in every `status/*.md` + ❓ items in run reports. Number them (#1, #2…) and keep numbers stable; remove items resolved in a source |
@@ -107,6 +111,7 @@ Then rewrite `$AI/PROJECT-STATUS-SUMMARY.md` from the new `PROJECT-STATUS.md` (n
 
 **Project:** ✅ x / N · 🟡 … · MD done by plan x / y · milestone …
 **This month** (<month>): <milestone, on track or not, 1 line>
+**Features:** <n open: x define · y plan · … · waiting approval: F012 plan (Tech Lead), …>
 
 **Each person** (doing → next · waiting on):
 - <Person> (<role>): <current task(s) + status> → <next> · waiting: <blocker or "—">   (every member of TEAM.md, even with no activity: "no activity yet")
@@ -130,7 +135,7 @@ Weekly report from `PROJECT-STATUS.md` (run update first if stale). Covers one I
 Status: 🟢 on track | 🟡 at risk | 🔴 late — one-sentence reason
 By person:
 | Person | Task | Status | This week (commits / main work) | Remaining | Blocked | Last commit |
-Done this week · Next week · MD used / month plan · Client decisions needed · Risks
+Features (ID · stage at start → now of the week · gates passed / rejected this week · waiting approval) · Done this week · Next week · MD used / month plan · Client decisions needed · Risks
 ```
 
 A task with no commit and no note for 5+ working days while 🟡 → flag it "no update" (do not guess progress).

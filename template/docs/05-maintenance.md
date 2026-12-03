@@ -28,6 +28,7 @@ Each rule / guide is written in full in **one** file; other files only point to 
 | How the team works: claiming tasks, status, notes, facts, sharing, commits, secrets | `overlay/.ai/TEAM.md` §4–§5 | [02 — Dev guide](02-dev-guide.md), [04 — Status & sync](04-status-and-sync.md) |
 | Branch names | `overlay/AGENTS.md` "Branch naming" | `overlay/.ai/context/02-team/coding-conventions.md` |
 | Coding rules | `overlay/.ai/rules.md` | — (the AI follows it) |
+| Feature lifecycle: stages, gates, approvers, traceability | `overlay/.ai/workflows/lifecycle.md` (+ checks in `overlay/.ai/scripts/flow.py`) | [08 — Feature lifecycle](08-feature-lifecycle.md) |
 | Setup | — | [SETUP.md](../SETUP.md) |
 | Commands, scripts, options | the matching skill | [06 — Command reference](06-command-reference.md) |
 | Common errors | — | [07 — Troubleshooting](07-troubleshooting.md) |
