@@ -10,6 +10,7 @@ WS="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TRACK="{{TRACK}}"
 LOGDIR="$WS/overlay/.ai/tasks/$TRACK/log"
 PROGRESS="$WS/overlay/.ai/tasks/$TRACK/progress.md"
+ARCHIVE="$WS/overlay/.ai/tasks/$TRACK/progress-archive.md"   # finished rows moved by flow.py archive
 GITDIR="$(git rev-parse --git-dir 2>/dev/null)" || exit 0
 
 # Skip while rebasing / cherry-picking (commits are replayed, not new work)
@@ -35,13 +36,19 @@ name="${task:-_no-task}"
 
 # progress.md §2 row: | ID | Task | Status | Owner · PR | Evidence / remaining |
 col() { printf '%s' "$1" | awk -F'|' -v c="$2" '{gsub(/^ +| +$/,"",$c); print $c}'; }
+# Task row from progress.md, else from the archive
+findrow() { grep -m1 -E "^\| $1 \|" "$PROGRESS" 2>/dev/null || grep -m1 -E "^\| $1 \|" "$ARCHIVE" 2>/dev/null || true; }
 
 mkdir -p "$LOGDIR" || exit 0
 log="$LOGDIR/$name.md"
+# New commit on an archived task: bring its timeline back so the work shows up again
+if [[ ! -f "$log" && -f "$LOGDIR/archive/$name.md" ]]; then
+  mv "$LOGDIR/archive/$name.md" "$log" && echo "ai-workspace: $name was archived as finished — its log is back in log/. Small fix before release: python3 .ai/scripts/flow.py reopen $name --by <you> --note '…'. New work / after release: use a new task ID with 'Refs: $name' (lifecycle.md §5)" >&2
+fi
 if [[ ! -f "$log" ]]; then
   title=""; state="⬜"
   if [[ -n "$task" && -f "$PROGRESS" ]]; then
-    row="$(grep -m1 -E "^\| $task \|" "$PROGRESS" || true)"
+    row="$(findrow "$task")"
     title="$(col "$row" 3)"; state="$(col "$row" 4)"
   fi
   {
@@ -67,14 +74,14 @@ echo "| $when | $author | \`$hash\` | $safe_subject | $files | \`$branch\` |" >>
 # (two devs on one task → duplicated work). Warning only.
 TEAM="$WS/overlay/.ai/TEAM.md"
 if [[ -n "$task" && -f "$PROGRESS" && -f "$TEAM" ]]; then
-  row="$(grep -m1 -E "^\| $task \|" "$PROGRESS" || true)"
+  row="$(findrow "$task")"
   # TEAM.md row: | Name | `alias`, `alias` | ... → Name of the committer
   me="$(grep -m1 -F "\`$author\`" "$TEAM" | awk -F'|' '{gsub(/^ +| +$/,"",$2); print $2}')"
   if [[ -n "$row" && -n "$me" ]]; then
     state="$(col "$row" 4)"; owner="$(col "$row" 5)"
-    hint="(progress.md on this machine; run the workspace scripts/share.sh if it may be stale)"
+    hint="(progress.md / progress-archive.md on this machine; run the workspace scripts/share.sh if it may be stale)"
     if [[ "$state" == "✅" ]]; then
-      echo "ai-workspace: ⚠ $task is already ✅ in progress.md — is this new work? $hint" >&2
+      echo "ai-workspace: ⚠ $task is already ✅ — small fix before release: flow.py reopen $task; new work: new task ID with 'Refs: $task' $hint" >&2
     elif [[ -z "$owner" || "$owner" == "—" ]]; then
       echo "ai-workspace: ⚠ $task has no owner — put '$me' on the $task row (progress.md §2) and share so nobody duplicates it $hint" >&2
     elif [[ "$owner" != *"$me"* ]]; then

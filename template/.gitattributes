@@ -4,6 +4,8 @@
 # both the old and the new version of an edited task row.
 overlay/.ai/memory/facts.md merge=union
 overlay/.ai/tasks/*/log/*.md merge=union
+overlay/.ai/tasks/*/log/archive/*.md merge=union
+overlay/.ai/tasks/*/progress-archive.md merge=union
 overlay/.ai/status/archive/*.md merge=union
 
 # Tables edited row by row by several people: merge per line, so two people changing

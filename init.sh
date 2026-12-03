@@ -91,11 +91,11 @@ find "$TARGET" -type f ! -path '*/.git/*' -print0 | while IFS= read -r -d '' f; 
   perl -pi -e 's/\{\{(PROJECT|PREFIX|CODE_REPO|TRACK|BASE_BRANCH|WS_BRANCH|WS_REMOTE|WS_NAME|TODAY)\}\}/$ENV{$1}/g' "$f"
 done
 
-chmod +x "$TARGET/install.sh" "$TARGET"/scripts/*.sh "$TARGET"/scripts/hooks/* "$TARGET/scripts/merge-table-rows.py" "$TARGET/overlay/.ai/scripts/"*.sh
+chmod +x "$TARGET/install.sh" "$TARGET"/scripts/*.sh "$TARGET"/scripts/hooks/* "$TARGET/scripts/merge-table-rows.py" "$TARGET/overlay/.ai/scripts/"*.sh "$TARGET/overlay/.ai/scripts/flow.py"
 
 # Skill copy for sessions opened in the workspace itself (sync.sh keeps it up to date later)
 mkdir -p "$TARGET/.claude/skills"
-cp -R "$TARGET/overlay/.claude/skills/$PREFIX-status" "$TARGET/.claude/skills/"
+for s in status flow req define plan ship learn; do cp -R "$TARGET/overlay/.claude/skills/$PREFIX-$s" "$TARGET/.claude/skills/"; done
 
 # First summary (gitignored, per machine) so the @import in CLAUDE.md resolves before the first update
 cat > "$TARGET/overlay/.ai/PROJECT-STATUS-SUMMARY.md" <<EOF
@@ -115,7 +115,7 @@ left="$(grep -rIl --exclude-dir=.git '{{[A-Z_]*}}' "$TARGET" || true)"
 cat <<EOF
 
 Done: $TARGET
-  project=$PROJECT · prefix=/$PREFIX-status, /$PREFIX-report · code repo=../$CODE_REPO · track=tasks/$TRACK · base=$BASE_BRANCH
+  project=$PROJECT · prefix=/$PREFIX-status, /$PREFIX-report, /$PREFIX-flow (+ req/define/plan/build/test/review/ship/learn) · code repo=../$CODE_REPO · track=tasks/$TRACK · base=$BASE_BRANCH
 
 Next (checklist in $HERE/README.md §"After creating"):
   1. Fill TODO / <…> in: overlay/.ai/TEAM.md, overlay/AGENTS.md, overlay/.ai/rules.md,

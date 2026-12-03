@@ -5,6 +5,7 @@
 | File (in `overlay/.ai/`) | Written by | When | Committed? |
 |---|---|---|---|
 | `tasks/{{TRACK}}/progress.md` | Task owner (only their §2 row; §1 holds no counts, §6 only plan changes) | Claiming, finishing, new decisions (§5) | Yes |
+| `tasks/{{TRACK}}/progress-archive.md`, `log/archive/` | Only `flow.py archive` (maintainer, month end) — moves ✅ / ⛔ rows idle for 14+ days and their logs | Month end | Yes (union merge) |
 | `tasks/{{TRACK}}/plan.md` | Lead / CTL | Start of month, plan changes, month end (actual MD) | Yes |
 | `tasks/{{TRACK}}/log/<TASK>.md` → Commits | `post-commit` hook | Every commit with a task ID | Yes |
 | `tasks/{{TRACK}}/log/<TASK>.md` → Notes | Dev or AI (`/{{PREFIX}}-status note`) | End of session, when blocked, on status change | Yes |

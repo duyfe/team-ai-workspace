@@ -57,6 +57,8 @@ done
 if [[ -n "$(git -C "$WS" config --get merge.table-rows.driver 2>/dev/null)" ]]; then ok "row-level merge for progress.md registered"
 elif command -v python3 >/dev/null 2>&1; then note "row-level merge for progress.md not registered yet — run scripts/share.sh once"
 else note "python3 missing — progress.md merges use git's normal merge (adjacent rows may conflict)"; fi
+if python3 "$WS/overlay/.ai/scripts/flow.py" board >/dev/null 2>&1; then ok "feature lifecycle: flow.py runs ($(ls -d "$WS"/overlay/.ai/features/F[0-9]*-* 2>/dev/null | wc -l | tr -d ' ') features)"
+else bad "flow.py does not run (python3 >= 3.8 needed) — feature board and gate checks unavailable"; fi
 if command -v claude >/dev/null 2>&1; then ok "claude $(claude --version 2>/dev/null | head -1)"; else note "claude CLI not on PATH (fine if you use the desktop app)"; fi
 
 # >>> project-specific checks (edit for your project, e.g. runtime version, test tools)

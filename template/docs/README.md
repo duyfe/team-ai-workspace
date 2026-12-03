@@ -6,8 +6,8 @@ The workspace keeps the {{PROJECT}} project's information and status (`{{CODE_RE
 
 | You are | Read in order | Time |
 |---|---|---|
-| Dev | [SETUP](../SETUP.md) → [01 Overview](01-overview.md) → [02 Dev guide](02-dev-guide.md) | ~30 min |
-| Manager / CTL / PM | [03 Manager guide](03-manager-guide.md) | ~15 min |
+| Dev | [SETUP](../SETUP.md) → [01 Overview](01-overview.md) → [02 Dev guide](02-dev-guide.md) → [08 Feature lifecycle](08-feature-lifecycle.md) | ~40 min |
+| Manager / CTL / PM | [03 Manager guide](03-manager-guide.md) → [08 Feature lifecycle](08-feature-lifecycle.md) | ~25 min |
 | Workspace maintainer | Everything, especially [04 Status & sync](04-status-and-sync.md), [05 Maintenance](05-maintenance.md) | ~1 hour |
 
 ## Documents
@@ -21,5 +21,6 @@ The workspace keeps the {{PROJECT}} project's information and status (`{{CODE_RE
 | [05-maintenance.md](05-maintenance.md) | Editing agents / skills / docs, releasing, maintenance schedule, uninstalling |
 | [06-command-reference.md](06-command-reference.md) | Every command, script, skill, option |
 | [07-troubleshooting.md](07-troubleshooting.md) | Common errors and fixes |
+| [08-feature-lifecycle.md](08-feature-lifecycle.md) | The 8 stages (Requirement → Learn), gates and hard gates, who runs which skill, `flow.py` |
 
 Documents for the AI (coding rules, plan, progress…) live in `overlay/.ai/` — index: `overlay/.ai/INDEX.md`.

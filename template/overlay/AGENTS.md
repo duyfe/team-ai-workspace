@@ -50,5 +50,7 @@ Coding rules: `.ai/rules.md` (read before writing / reviewing code).
 |---|---|
 | `.ai/INDEX.md` | Index of every shared AI document |
 | `.ai/rules.md` | Detailed coding rules |
+| `.ai/workflows/lifecycle.md` | Feature lifecycle 00–07 and gates — no code for a feature before its Plan is APPROVED |
+| `.ai/features/F<NNN>-*/` | Feature documents (SPEC, CONTRACT, PLAN, reports); board: `python3 .ai/scripts/flow.py board` |
 | `.ai/tasks/{{TRACK}}/progress.md` | Status of every task — update it when a task moves |
 | `.ai/tasks/{{TRACK}}/plan.md` | Who does what each month, budget, milestones |

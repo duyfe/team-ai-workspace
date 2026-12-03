@@ -18,7 +18,7 @@ SRC="$WS/overlay/.claude"
 DST="$REPO/.claude"
 MANIFEST="$DST/.ai-workspace-manifest"
 # Skills also copied to the workspace root, for sessions opened in the workspace itself (manager / CTL)
-ROOT_SKILLS="{{PREFIX}}-status"
+ROOT_SKILLS="{{PREFIX}}-status {{PREFIX}}-flow {{PREFIX}}-req {{PREFIX}}-define {{PREFIX}}-plan {{PREFIX}}-ship {{PREFIX}}-learn"
 
 [[ -d "$REPO/.git" || -f "$REPO/.git" ]] || { echo "Not a git checkout: $REPO" >&2; exit 1; }
 

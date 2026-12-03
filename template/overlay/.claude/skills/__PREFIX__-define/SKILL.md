@@ -1,0 +1,26 @@
+---
+name: {{PREFIX}}-define
+description: Stage 01 DEFINE — turn a confirmed request into SPEC.md — scope, testable AC-n (Given/When/Then), risk, open questions — then the Define gate. Use for "write the spec", "acceptance criteria", "define F012".
+argument-hint: '[F<NNN> | "<title>" for an internal feature]'
+---
+
+# /{{PREFIX}}-define $ARGUMENTS — 01 DEFINE (gate)
+
+**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `FLOW="python3 $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
+**Rules:** gate checks are enforced by `$FLOW check`; open `$AI/workflows/lifecycle.md` only at the section cited below, never the whole file. Answer in the user's language.
+
+## Steps
+
+1. **Input.** Existing feature → `$FLOW show F<NNN>`; it must be at stage `define` (at `requirement` → the request is not confirmed yet: stop, point to `/{{PREFIX}}-req`). Internal feature without a client request → `$WS/scripts/share.sh --quiet`, `$FLOW new "<title>" --owner <asker>` and set `requirement: none — internal request by <name>`.
+2. **Read only what is needed:** `REQ-<NNN>.md`, `$AI/context/03-project/{project-brief,domain}.md`, related decisions (`grep -l <topic> $AI/decisions/*`), facts by tag. For impact on code: `codebase-map.md` (session in `{{CODE_REPO}}` may grep the code; in the workspace, say what needs checking in the code).
+3. **Write `SPEC.md`** (template already in the folder):
+   - Goal, in / out of scope (say explicitly what is **not** done).
+   - **AC-1…AC-n**, one behaviour each, Given / When / Then with an observable result (screen text, status code, record saved, email sent). No "works correctly", "fast", "user-friendly" without a number. Cover the error / empty / permission cases the request implies.
+   - Every AC traces to the request (cite the REQ sentence) or is marked `[assumption]` — assumptions also go to Open questions.
+   - Non-functional, risk `Level: low|medium|high` with reasons (business impact, unknowns, touching hot files / production data). Update `risk:` in `STATE.md` frontmatter to match (the only STATE field you edit by hand).
+   - Open questions as `- [ ] question (who answers)`.
+4. **Self-check** before the gate: every AC testable by QA without asking you? Scope creep vs the REQ? Conflicts with `domain.md` / ADRs? Fix, then show the user a short summary (AC list + risk + open questions).
+5. **Questions** go to the person who can answer (client questions → draft for the CTL / PM; internal → `progress.md` §5 Decisions). Answered → tick `- [x] … → answer`; deliberately postponed → `- [x] deferred to <stage>: …`.
+6. **Gate.** `$FLOW check F<NNN>`. Green → `$FLOW gate F<NNN> --result PASS --by <asker>` → next `/{{PREFIX}}-plan F<NNN>`. Not green → list what is missing; only a named person may WAIVE (via `/{{PREFIX}}-flow waive`).
+
+Later changes to SPEC: add a row to "Change log"; after Plan approval this is change control (`lifecycle.md` §5).

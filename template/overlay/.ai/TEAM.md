@@ -14,7 +14,7 @@
 
 | Name  | Git username             | Role     | Owns                  | Contact when                      |
 | ----- | ------------------------ | -------- | --------------------- | --------------------------------- |
-| An    | `An Nguyen`, `an.nguyen` | FE Dev   | <code area>           | Hot file `<path>`                 |
+| An    | `An Nguyen`, `an.nguyen` | FE Dev · Tech Lead | <code area>           | Hot file `<path>`                 |
 | Binh  | `binh.tran`              | BE Dev   | <code area>, CI/CD    | Hot file `.github/**`             |
 | Chi   | —                        | CTL / PM | Management, client communication, testing, acceptance | Scope, client feedback, priorities |
 
@@ -30,19 +30,17 @@ Monthly assignments: `.ai/tasks/{{TRACK}}/plan.md`. Budget: <e.g. at most N MD/m
 
 ## 4. How the team works
 
-- **Status questions:** `/{{PREFIX}}-status` (or plain words). Without AI: `.ai/tasks/{{TRACK}}/progress.md` and `.ai/reports/weekly/` on the workspace remote. Overall picture: `.ai/PROJECT-STATUS.md` — updated by the AI with `/{{PREFIX}}-status update`, never edited by hand.
-- **Task status:** only in `.ai/tasks/{{TRACK}}/progress.md` §2; everyone edits only their own task rows; never edit the counts in §1 by hand (`/{{PREFIX}}-status` computes them). Put your name on the task row **before** creating the branch so two people never take the same task (the `post-commit` hook warns when a task is not claimed by you). Keep the "Evidence" cell short (PR + what is left). Two people editing different rows (even adjacent) merge automatically; only the same row conflicts. Task timeline (automatic commits + notes): `.ai/tasks/{{TRACK}}/log/<TASK>.md`.
-- **Session notes:** one file per person, `.ai/status/<name>.md` (`STATUS.md` only imports them). `facts.md` and `log/*.md` merge as union on pull (`.gitattributes`), so they rarely conflict.
-- **Commits:** branch `feature/<area>-<task-id>` or `[TASK]` in the message → the hook logs it into the task log; pushing code shares the workspace automatically.
-- **Reminders for someone else:** `/{{PREFIX}}-status note <TASK> → <name>: …` (written to `log/<TASK>.md`); that person sees it at the top of their `/{{PREFIX}}-status` answers until they write a note on the task.
-- **Start of day / after a task changes status:** `{{WS_NAME}}/scripts/share.sh` so machines do not drift apart for long.
-- **End of day:** `/{{PREFIX}}-report` — note per task, `status/<name>.md`, daily report; push code to share.
-- **Branches & PRs:** `.ai/context/02-team/coding-conventions.md`.
-- **What "done" means:** `.ai/context/02-team/definition-of-done.md`.
+- **Status:** ask `/{{PREFIX}}-status`. `PROJECT-STATUS.md` is written only by `/{{PREFIX}}-status update`. Without AI: `progress.md`, `.ai/reports/weekly/` on the workspace remote.
+- **Features** (client requests, new functions): 8-stage lifecycle `.ai/workflows/lifecycle.md` — `/{{PREFIX}}-req` → `-define` → `-plan` (hard gate) → `-build` → `-test` → `-review` (hard gate) → `-ship` (hard gate) → `-learn`; board and gates `/{{PREFIX}}-flow`. Hard gates are approved only by a named person, never the AI; no code before Plan is approved.
+- **Task status:** only `.ai/tasks/{{TRACK}}/progress.md` §2, only your own rows, never the §1 counts. Put your name + 🟡 on the row **before** creating the branch. "Evidence" ≤ ~250 characters (PR + what is left). Timeline: `log/<TASK>.md` (commits by the hook + notes). Finished tasks are archived (`progress-archive.md`, `log/archive/`) and read only when someone asks about them. More work on a finished task: small fix before release → `flow.py reopen <TASK>`; otherwise a new task with `Refs: <TASK>` (`lifecycle.md` §5). Merge rules: `docs/04-status-and-sync.md`.
+- **Session notes:** your own `.ai/status/<name>.md` (written by `/{{PREFIX}}-report`; not preloaded — read through `/{{PREFIX}}-status`).
+- **Commits:** branch `feature/<area>-<task-id>`, or `[TASK]` / trailer `Task: <id>` → logged by the hook. Pushing code shares the workspace.
+- **Reminders:** `/{{PREFIX}}-status note <TASK> → <name>: …`.
+- **Day:** start → `{{WS_NAME}}/scripts/share.sh`; end → `/{{PREFIX}}-report`. Branches & PRs: `.ai/context/02-team/coding-conventions.md`; done: `.ai/context/02-team/definition-of-done.md`.
 
 ## 5. Rules for the AI working with the team
 
-1. Look for information in this order: project status → the preloaded summary, for numbers `.ai/PROJECT-STATUS.md` (`/{{PREFIX}}-status`) → `.ai/status/*.md` (via `.ai/STATUS.md`) → `.ai/memory/facts.md` → `.ai/INDEX.md` → open the right file (read its TL;DR first). Never read all of `.ai/`.
+1. Look for information in this order: project status → the preloaded summary, for numbers `.ai/PROJECT-STATUS.md` (`/{{PREFIX}}-status`) → `.ai/status/<name>.md` (only when needed) → `.ai/memory/facts.md` → `.ai/INDEX.md` → open the right file (read its TL;DR first). Never read all of `.ai/`.
 2. Code: follow `.ai/rules.md`. Repo structure: `AGENTS.md`, `.ai/context/03-project/codebase-map.md`.
 3. Make no assumptions about business rules or client-facing content. Missing information → ask, or state the assumption explicitly.
 4. Never commit, push, open PRs or deploy unless asked. Branch names follow "Branch naming" in `AGENTS.md`.
