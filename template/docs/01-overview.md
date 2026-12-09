@@ -18,7 +18,8 @@ The workspace does **not** depend on anyone's personal KB or notes (ADR-0001). P
 ```mermaid
 flowchart LR
   subgraph WS["{{WS_NAME}} (internal repo)"]
-    O1["overlay/.ai/ — context, plan, progress, task logs"]
+    O1["overlay/.ai/ — work: plan, progress, task logs, features"]
+    K["overlay/.ai/knowledge/ — architecture, env, ADRs<br/>(know.py check · index → .ai/index/)"]
     O2["overlay/CLAUDE.md, AGENTS.md"]
     O3["overlay/.claude/ — agents, skills"]
     S["scripts/ — install, sync, share, hooks"]
@@ -30,6 +31,7 @@ flowchart LR
     H[".git/hooks  (post-commit, pre-push)"]
   end
   O1 -- symlink --> A
+  K -- "part of .ai/" --> A
   O2 -- symlink --> B
   O3 -- "copy (sync.sh)" --> C
   S -- "inserted by install.sh" --> H
@@ -52,7 +54,8 @@ flowchart LR
 | `tasks/{{TRACK}}/plan.md` | `.ai/` | Who does which task in which month, MD |
 | `tasks/{{TRACK}}/log/<TASK>.md` | `.ai/` | Task timeline: commits (automatic) + notes |
 | `reports/weekly/` | `.ai/` | Weekly reports — readable on the remote without AI |
-| `context/`, `decisions/`, `playbooks/` | `.ai/` | Technical context, decisions (ADRs), shared ways of working |
+| `knowledge/` | `.ai/` | What is true about the system: architecture, tech stack, codebase map, env, domain, ADRs — checked by `scripts/know.py`, one-line index in `.ai/index/` (generated) |
+| `context/`, `playbooks/` | `.ai/` | Project brief, team process, shared ways of working |
 | `/{{PREFIX}}-status` | skill | Status questions, snapshot update, weekly report, task notes |
 | `/{{PREFIX}}-report` | skill | End of day: task notes, status, daily report |
 | `workflows/lifecycle.md`, `features/F<NNN>-*/` | `.ai/` | 8-stage feature lifecycle with gates; one folder per feature ([08](08-feature-lifecycle.md)) |

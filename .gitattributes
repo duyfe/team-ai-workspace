@@ -1,0 +1,8 @@
+# Shell scripts and the aiw launcher must keep LF on every OS; Windows launchers keep CRLF
+* text=auto
+bin/aiw text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+kb/knowledge-base/.githooks/* text eol=lf

@@ -1,0 +1,4 @@
+{
+  // baseUrl + paths like the real contact-api repos
+  "compilerOptions": { "baseUrl": "src", "paths": { "@/*": ["*"] }, "strict": true, },
+}

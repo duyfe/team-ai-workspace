@@ -6,14 +6,14 @@ argument-hint: 'F<NNN>'
 
 # /{{PREFIX}}-plan $ARGUMENTS — 02 PLAN (HARD gate)
 
-**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `FLOW="python3 $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
+**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `PY` = `python3` (macOS / Linux) or `py -3` (Windows) · `FLOW="$PY $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
 **Rules:** gate checks are enforced by `$FLOW check`; open `$AI/workflows/lifecycle.md` only at the section cited below, never the whole file. Answer in the user's language.
 
 > **Size `lite`** (`STATE.md` `size: lite`, `lifecycle.md` §6): there is no separate Plan stage — these steps run inside `/{{PREFIX}}-define`.
 
 ## Steps
 
-1. `$FLOW show F<NNN>` — must be at stage `plan`. Read `SPEC.md`, `$AI/context/03-project/{architecture,codebase-map}.md`, `$AI/rules.md`, related ADRs and facts. In `{{CODE_REPO}}`, look at the real code that will change (narrow grep, not a full scan).
+1. `$FLOW show F<NNN>` — must be at stage `plan`. Read `SPEC.md`, `$AI/knowledge/<component>/{architecture,codebase-map}.md`, `$AI/rules.md`, related ADRs (`$AI/index/decisions.md`, `know.py find <topic>`) and facts. In `{{CODE_REPO}}`, look at the real code that will change (narrow grep, not a full scan).
 2. **Readiness review (three hats).** For each AC ask as FE (screens, states, API needs), BE (data, endpoints, errors, permissions, migrations), QA (how to test, test data, environment). Anything unclear → **stop**: go back to the spec (`/{{PREFIX}}-flow reject F<NNN> … --back-to define`) or log a question in `progress.md` §5. Do not plan around a hole.
 3. **`CONTRACT.md`** — interfaces, data, UI states, test data, each linked to ACs. No interface change → `N/A — <reason>` (lite, `lifecycle.md` §6).
 4. **`PLAN.md`** — approach (where in the code, patterns reused, ADRs touched); tasks `F<NNN>-1…n` (verb + object, role, MD, ACs covered, depends on, files / area), small enough for one branch / PR each (≤ ~1 MD); test approach per AC; risks with mitigation. Every AC must appear in at least one task.

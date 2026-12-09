@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>KB Graph Viewer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<style>
+  :root { --bg:#0f1115; --panel:#161a22; --line:#242a35; --text:#d7dbe2; --muted:#8a93a3; --accent:#5b9cf5; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font:13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  #app { display:grid; grid-template-rows:auto 1fr auto; grid-template-columns:1fr 360px; height:100vh; }
+  header { grid-column:1 / span 2; display:flex; gap:8px; align-items:center; padding:8px 12px; border-bottom:1px solid var(--line); background:var(--panel); flex-wrap:nowrap; min-height:46px; }
+  header > * { flex:0 0 auto; white-space:nowrap; }
+  header .title { font-weight:600; margin-right:8px; }
+  header label { display:flex; gap:4px; align-items:center; }
+  header select, header input, header button { background:#0f1115; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 8px; font:inherit; }
+  header button { cursor:pointer; } header button:hover { border-color:var(--accent); }
+  header .hops button.active { border-color:var(--accent); color:#fff; }
+  #search-wrap { position:relative; }
+  #search { width:280px; }
+  #suggest { position:absolute; top:34px; left:0; width:380px; max-height:320px; overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:6px; display:none; z-index:10; }
+  #suggest div { padding:6px 8px; cursor:pointer; display:flex; gap:8px; align-items:baseline; }
+  #suggest div:hover { background:#1f2531; }
+  #suggest .t { color:var(--muted); font-size:11px; min-width:80px; }
+  #suggest .i { color:var(--muted); font-size:11px; margin-left:auto; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #meta { color:var(--muted); font-size:12px; margin-left:auto; flex:1 1 auto; min-width:0; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #canvas-wrap { position:relative; overflow:hidden; }
+  canvas { display:block; width:100%; height:100%; cursor:grab; }
+  canvas.dragging { cursor:grabbing; }
+  #hint { position:absolute; right:12px; bottom:10px; color:var(--muted); font-size:12px; background:rgba(15,17,21,.7); padding:4px 8px; border-radius:6px; }
+  #notice { position:absolute; left:12px; top:10px; color:#e8c46a; font-size:12px; background:rgba(15,17,21,.85); padding:6px 8px; border-radius:6px; display:none; max-width:60%; }
+  aside { border-left:1px solid var(--line); background:var(--panel); overflow:auto; padding:12px; }
+  aside h2 { font-size:14px; margin:0 0 8px; word-break:break-all; }
+  aside .kv { display:grid; grid-template-columns:80px 1fr; gap:4px 8px; margin-bottom:10px; }
+  aside .kv div:nth-child(odd) { color:var(--muted); }
+  aside code, aside .mono { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12px; word-break:break-all; }
+  aside .badge { display:inline-block; padding:1px 7px; border-radius:10px; font-size:11px; background:#222937; }
+  aside .group { margin-top:10px; }
+  aside .group h3 { font-size:12px; color:var(--muted); margin:8px 0 4px; text-transform:uppercase; letter-spacing:.04em; }
+  aside .nb { display:flex; gap:6px; align-items:center; padding:3px 4px; border-radius:4px; cursor:pointer; }
+  aside .nb:hover { background:#1f2531; }
+  aside .nb .dot { width:8px; height:8px; border-radius:50%; flex:none; }
+  aside .nb .lbl { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  aside .nb .p { color:var(--muted); font-size:11px; margin-left:auto; flex:none; }
+  aside pre { background:#0f1115; border:1px solid var(--line); border-radius:6px; padding:8px; max-height:220px; overflow:auto; font-size:11px; }
+  aside .empty { color:var(--muted); }
+  aside button.copy { font-size:11px; padding:2px 6px; margin-left:6px; background:#0f1115; color:var(--muted); border:1px solid var(--line); border-radius:4px; cursor:pointer; }
+  footer { grid-column:1 / span 2; display:flex; gap:6px; flex-wrap:wrap; padding:8px 12px; border-top:1px solid var(--line); background:var(--panel); }
+  .chip { display:flex; gap:6px; align-items:center; padding:4px 10px; border:1px solid var(--line); border-radius:14px; cursor:pointer; user-select:none; font-size:12px; }
+  .chip .dot { width:10px; height:10px; border-radius:50%; }
+  .chip .n { color:var(--muted); }
+  .chip.off { opacity:.35; text-decoration:line-through; }
+  .chip:hover { border-color:var(--accent); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="title">KB Graph</span>
+    <select id="project" title="Partition"></select>
+    <div id="search-wrap">
+      <input id="search" placeholder="Tìm node (label / id)… Enter để chọn" autocomplete="off">
+      <div id="suggest"></div>
+    </div>
+    <span class="hops">Hop
+      <button data-hop="1" class="active">1</button>
+      <button data-hop="2">2</button>
+    </span>
+    <button id="fit" title="Fit toàn bộ (F)">Fit</button>
+    <button id="reset-types" title="Hiện lại mọi type">Hiện tất cả type</button>
+    <label title="Ẩn label node nhỏ"><input type="checkbox" id="labels" checked> label</label>
+    <span id="meta"></span>
+  </header>
+  <div id="canvas-wrap">
+    <canvas id="c"></canvas>
+    <div id="notice"></div>
+    <div id="hint">Kéo để pan · lăn để zoom · nhấn node để xem liên kết · kéo node để di chuyển · Esc bỏ chọn · F fit</div>
+  </div>
+  <aside id="panel"><div class="empty">Nhấn một node để xem chi tiết.</div></aside>
+  <footer id="legend"></footer>
+</div>
+<script>
+const COLORS = {
+  Project:"#e3b341", Component:"#5b9cf5", EnvInstance:"#3fc9a6", Runtime:"#a78bfa", GcpProject:"#7c6ff0", Integration:"#38bdf8",
+  Secret:"#f0656e", ADR:"#f3a0c4", SourceDoc:"#c084fc", Dev:"#fb923c", CodeDir:"#8b93a5", CodeFile:"#b5bcc9", Symbol:"#f1f3f7",
+  Route:"#4ade80", EnvVar:"#e5e361", HttpCall:"#f59e5b", Package:"#b08968", ContentType:"#e9a6ff", Middleware:"#ff9db0",
+  Host:"#67e8f9", TfResourceType:"#c4b5fd", EnvVarName:"#d9d97a", Collapsed:"#666"
+};
+const SIZE = { Project:16, Component:12, EnvInstance:6, GcpProject:6, Runtime:6, Integration:6, Secret:6, ADR:6, Route:5, HttpCall:5, EnvVar:5, CodeDir:5, CodeFile:4, Symbol:3.5, Package:4 };
+const color = t => COLORS[t] || d3.schemeTableau10[[...t].reduce((a,c)=>a+c.charCodeAt(0),0)%10];
+const radius = n => SIZE[n.type] || 5;
+const projectOf = id => {
+  if (/^(runtime|gcp|intg|dev|doc|pkg|mw|host|tfres|envname):/.test(id)) return null;
+  const [kind, rest] = [id.slice(0, id.indexOf(":")), id.slice(id.indexOf(":")+1)];
+  if (kind === "proj") return rest;
+  if (kind === "adr") { const p = rest.split("/"); return p.length > 2 ? p[1] : null; }
+  if (kind === "ctype") return rest.split(":")[0];
+  return rest.includes("/") ? rest.split("/")[0] : null;
+};
+const evidenceStr = (n) => {
+  const ev = n.evidence; if (!ev) return "—";
+  const tag = ev.verification || (ev.commit ? ev.commit.slice(0,7) : null);
+  const loc = ev.line ? `${ev.file}:${ev.line}` : (ev.file || "");
+  return tag ? `${loc} [${tag}]` : loc;
+};
+
+// ---------- state
+let data = { nodes: [], links: [] };          // current partition (all)
+let visNodes = [], visLinks = [];              // after type filter
+let adjacency = new Map();                     // id -> [{other, edge}]
+let byId = new Map();
+let hidden = new Set();                        // hidden types
+let selected = null, hover = null, hops = 1, highlight = null; // highlight: Set of ids
+let transform = d3.zoomIdentity;
+let sim = null;
+const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+const dpr = window.devicePixelRatio || 1;
+
+function syncSize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return true;
+  }
+  return false;
+}
+function resize() { syncSize(); draw(); }
+window.addEventListener("resize", resize);
+new ResizeObserver(resize).observe(document.getElementById("canvas-wrap"));
+
+// ---------- loading
+async function loadProjects() {
+  const g = await (await fetch("/index/graph/_global.json")).json();
+  const slugs = g.nodes.filter(n => n.type === "Project").map(n => n.label).sort();
+  const sel = document.getElementById("project");
+  sel.innerHTML = `<option value="_global">_global (knowledge + catalog, mọi project)</option>` + slugs.map(s => `<option value="${s}">${s}</option>`).join("");
+  return slugs;
+}
+async function loadPartition(slug) {
+  const doc = await (await fetch(`/index/graph/${slug}.json`)).json();
+  const nodes = doc.nodes.map(n => ({...n, project: projectOf(n.id)}));
+  byId = new Map(nodes.map(n => [n.id, n]));
+  const links = doc.edges.filter(e => byId.has(e.src) && byId.has(e.dst)).map(e => ({...e, source: e.src, target: e.dst}));
+  adjacency = new Map();
+  for (const e of links) {
+    (adjacency.get(e.src) || adjacency.set(e.src, []).get(e.src)).push({other: e.dst, edge: e, dir: "out"});
+    (adjacency.get(e.dst) || adjacency.set(e.dst, []).get(e.dst)).push({other: e.src, edge: e, dir: "in"});
+  }
+  data = { nodes, links, doc };
+  selected = null; highlight = null;
+  hidden = new Set();
+  const notice = document.getElementById("notice");
+  if (nodes.length > 2500) { ["Symbol", "Package", "CodeFile"].forEach(t => hidden.add(t));
+    notice.textContent = `Partition lớn (${nodes.length} node): tạm ẩn Symbol / CodeFile / Package — nhấn chip để hiện lại.`; notice.style.display = "block"; }
+  else notice.style.display = "none";
+  const heads = Object.entries(doc.code_graphs || {}).map(([c, i]) => `${c}@${(i.generated_from||"").slice(0,7)}`).join(", ");
+  const metaEl = document.getElementById("meta");
+  metaEl.textContent = `${doc.layer} · ${nodes.length} node / ${links.length} edge · build ${doc.generated_at}${heads ? " · code: " + heads : ""}`;
+  metaEl.title = metaEl.textContent;
+  renderLegend(); applyFilter(true); renderPanel();
+}
+
+// ---------- filter + simulation
+function applyFilter(restart) {
+  const keep = n => !hidden.has(n.type);
+  visNodes = data.nodes.filter(keep);
+  const vis = new Set(visNodes.map(n => n.id));
+  visLinks = data.links.filter(l => vis.has(l.src) && vis.has(l.dst));
+  if (sim) sim.stop();
+  sim = d3.forceSimulation(visNodes)
+    .force("link", d3.forceLink(visLinks).id(d => d.id).distance(l => 30 + radius(byId.get(l.src)) + radius(byId.get(l.dst))).strength(0.4))
+    .force("charge", d3.forceManyBody().strength(visNodes.length > 1500 ? -25 : -60).distanceMax(600))
+    .force("collide", d3.forceCollide(d => radius(d) + 2).iterations(1))
+    .force("center", d3.forceCenter(canvas.clientWidth / 2, canvas.clientHeight / 2))
+    .alphaDecay(visNodes.length > 1500 ? 0.05 : 0.03)
+    .on("tick", draw);
+  if (restart) { sim.alpha(1).restart(); setTimeout(fit, 900); } else sim.alpha(0.3).restart();
+  computeHighlight();
+}
+function computeHighlight() {
+  if (!selected || !byId.has(selected)) { highlight = null; return; }
+  const set = new Set([selected]); let frontier = [selected];
+  for (let h = 0; h < hops; h++) {
+    const next = [];
+    for (const id of frontier) for (const a of adjacency.get(id) || []) if (!set.has(a.other) && !hidden.has(byId.get(a.other).type)) { set.add(a.other); next.push(a.other); }
+    frontier = next;
+  }
+  highlight = set;
+}
+
+// ---------- drawing
+function draw() {
+  syncSize();  // header/legend may have changed height since the buffer was sized
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  ctx.save(); ctx.clearRect(0, 0, w, h);
+  ctx.translate(transform.x, transform.y); ctx.scale(transform.k, transform.k);
+  const showLabels = document.getElementById("labels").checked;
+  ctx.lineWidth = 1 / transform.k;
+  for (const l of visLinks) {
+    const lit = !highlight || (highlight.has(l.src) && highlight.has(l.dst));
+    ctx.strokeStyle = lit ? "rgba(140,150,170,0.35)" : "rgba(140,150,170,0.06)";
+    if (highlight && lit && (l.src === selected || l.dst === selected)) { ctx.strokeStyle = "rgba(91,156,245,0.9)"; ctx.lineWidth = 1.6 / transform.k; }
+    ctx.beginPath(); ctx.moveTo(l.source.x, l.source.y); ctx.lineTo(l.target.x, l.target.y); ctx.stroke();
+    ctx.lineWidth = 1 / transform.k;
+  }
+  for (const n of visNodes) {
+    const r = radius(n), lit = !highlight || highlight.has(n.id);
+    ctx.globalAlpha = lit ? 1 : 0.12;
+    ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2); ctx.fillStyle = color(n.type); ctx.fill();
+    if (n.id === selected) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2 / transform.k; ctx.stroke(); ctx.lineWidth = 1 / transform.k; }
+    else if (n.id === hover) { ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  }
+  if (showLabels) {
+    ctx.font = `${12 / transform.k}px -apple-system, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+    const fewHighlighted = highlight && highlight.size <= 40;  // label every neighbour only when readable
+    for (const n of visNodes) {
+      const big = n.type === "Project" || n.type === "Component";
+      const lit = !highlight || highlight.has(n.id);
+      if (!(big || n.id === hover || n.id === selected || (fewHighlighted && lit && transform.k > 0.9) || (transform.k > 2.2 && lit))) continue;
+      ctx.fillStyle = lit ? "#e6e9ef" : "rgba(230,233,239,0.25)";
+      const label = n.label || n.id.split(":").pop();
+      ctx.fillText(label.length > 40 ? label.slice(0, 38) + "…" : label, n.x, n.y - radius(n) - 3 / transform.k);
+    }
+  }
+  ctx.restore();
+}
+function fit() {
+  if (!visNodes.length) return;
+  const xs = visNodes.map(n => n.x), ys = visNodes.map(n => n.y);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const k = Math.min(8, 0.9 / Math.max((x1 - x0) / w, (y1 - y0) / h, 0.001));
+  const t = d3.zoomIdentity.translate(w / 2 - k * (x0 + x1) / 2, h / 2 - k * (y0 + y1) / 2).scale(k);
+  d3.select(canvas).transition().duration(400).call(zoom.transform, t);
+}
+function centerOn(n) {
+  const w = canvas.clientWidth, h = canvas.clientHeight, k = Math.max(transform.k, 1.4);
+  d3.select(canvas).transition().duration(350).call(zoom.transform, d3.zoomIdentity.translate(w / 2 - k * n.x, h / 2 - k * n.y).scale(k));
+}
+
+// ---------- interaction
+const zoom = d3.zoom().scaleExtent([0.03, 10]).on("zoom", e => { transform = e.transform; draw(); });
+d3.select(canvas).call(zoom).on("dblclick.zoom", null);
+function pick(px, py) {
+  const [x, y] = transform.invert([px, py]); let best = null, bd = Infinity;
+  for (const n of visNodes) { const d = Math.hypot(n.x - x, n.y - y); if (d < bd && d <= radius(n) + 4 / transform.k) { bd = d; best = n; } }
+  return best;
+}
+d3.select(canvas).call(d3.drag()
+  .container(canvas)
+  .subject(e => pick(e.x, e.y))
+  .on("start", e => { canvas.classList.add("dragging"); e.subject.fx = e.subject.x; e.subject.fy = e.subject.y; sim.alphaTarget(0.2).restart(); })
+  .on("drag", e => { const [x, y] = transform.invert([e.x, e.y]); e.subject.fx = x; e.subject.fy = y; })
+  .on("end", e => { canvas.classList.remove("dragging"); sim.alphaTarget(0); e.subject.fx = null; e.subject.fy = null; }));
+canvas.addEventListener("click", e => { const n = pick(e.offsetX, e.offsetY); select(n ? n.id : null); });
+canvas.addEventListener("mousemove", e => { const n = pick(e.offsetX, e.offsetY); const id = n ? n.id : null; if (id !== hover) { hover = id; canvas.title = n ? `${n.type} · ${n.id}` : ""; draw(); } });
+document.addEventListener("keydown", e => { if (e.target.tagName === "INPUT") return; if (e.key === "Escape") select(null); if (e.key === "f" || e.key === "F") fit(); });
+document.querySelectorAll(".hops button").forEach(b => b.addEventListener("click", () => { hops = +b.dataset.hop; document.querySelectorAll(".hops button").forEach(x => x.classList.toggle("active", x === b)); computeHighlight(); draw(); }));
+document.getElementById("fit").addEventListener("click", fit);
+document.getElementById("labels").addEventListener("change", draw);
+document.getElementById("reset-types").addEventListener("click", () => { hidden.clear(); renderLegend(); applyFilter(false); });
+document.getElementById("project").addEventListener("change", e => { location.hash = `project=${e.target.value}`; loadPartition(e.target.value); });
+
+function select(id, center) {
+  selected = id; computeHighlight(); draw(); renderPanel();
+  if (id && center && byId.get(id)) centerOn(byId.get(id));
+  const p = document.getElementById("project").value;
+  history.replaceState(null, "", id ? `#project=${p}&node=${encodeURIComponent(id)}` : `#project=${p}`);
+}
+
+// ---------- search
+const searchEl = document.getElementById("search"), suggestEl = document.getElementById("suggest");
+function suggestions(q) {
+  q = q.trim().toLowerCase(); if (!q) return [];
+  const hits = [];
+  for (const n of data.nodes) {
+    const label = (n.label || "").toLowerCase(), id = n.id.toLowerCase();
+    let score = label === q ? 0 : label.startsWith(q) ? 1 : label.includes(q) ? 2 : id.includes(q) ? 3 : -1;
+    if (score < 0) continue;
+    if (hidden.has(n.type)) score += 4;
+    hits.push([score, n]);
+    if (hits.length > 400) break;
+  }
+  return hits.sort((a, b) => a[0] - b[0] || a[1].id.length - b[1].id.length).slice(0, 14).map(h => h[1]);
+}
+searchEl.addEventListener("input", () => {
+  const s = suggestions(searchEl.value);
+  suggestEl.innerHTML = s.map(n => `<div data-id="${encodeURIComponent(n.id)}"><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${color(n.type)}"></span><span class="t">${n.type}</span><span>${n.label || ""}</span><span class="i">${n.id}</span></div>`).join("");
+  suggestEl.style.display = s.length ? "block" : "none";
+});
+suggestEl.addEventListener("click", e => { const d = e.target.closest("div[data-id]"); if (!d) return; jumpTo(decodeURIComponent(d.dataset.id)); suggestEl.style.display = "none"; });
+searchEl.addEventListener("keydown", e => { if (e.key === "Enter") { const s = suggestions(searchEl.value); if (s[0]) jumpTo(s[0].id); suggestEl.style.display = "none"; } if (e.key === "Escape") suggestEl.style.display = "none"; });
+document.addEventListener("click", e => { if (!e.target.closest("#search-wrap")) suggestEl.style.display = "none"; });
+function jumpTo(id) {
+  const n = byId.get(id); if (!n) return;
+  if (hidden.has(n.type)) { hidden.delete(n.type); renderLegend(); applyFilter(false); }
+  select(id, true);
+}
+
+// ---------- legend
+function renderLegend() {
+  const counts = {};
+  for (const n of data.nodes) counts[n.type] = (counts[n.type] || 0) + 1;
+  const el = document.getElementById("legend");
+  el.innerHTML = Object.keys(counts).sort().map(t => `<div class="chip ${hidden.has(t) ? "off" : ""}" data-type="${t}" title="Nhấn để ẩn/hiện · Shift+nhấn: chỉ hiện type này"><span class="dot" style="background:${color(t)}"></span>${t}<span class="n">${counts[t]}</span></div>`).join("");
+  el.querySelectorAll(".chip").forEach(c => c.addEventListener("click", e => {
+    const t = c.dataset.type;
+    if (e.shiftKey) { hidden = new Set(Object.keys(counts).filter(x => x !== t)); }
+    else if (hidden.has(t)) hidden.delete(t); else hidden.add(t);
+    renderLegend(); applyFilter(false);
+  }));
+}
+
+// ---------- panel
+function renderPanel() {
+  const el = document.getElementById("panel");
+  const n = selected ? byId.get(selected) : null;
+  if (!n) { el.innerHTML = `<div class="empty">Nhấn một node để xem chi tiết.<br><br>Hop ${hops}: node được chọn và láng giềng sáng lên, phần còn lại mờ.</div>`; return; }
+  const groups = {};
+  for (const a of adjacency.get(n.id) || []) { const k = `${a.edge.type}|${a.dir}`; (groups[k] = groups[k] || []).push(a); }
+  const groupHtml = Object.keys(groups).sort().map(k => {
+    const [type, dir] = k.split("|"), items = groups[k];
+    const rows = items.slice(0, 80).map(a => { const o = byId.get(a.other); const props = a.edge.props && Object.keys(a.edge.props).length ? ` <span class="p" title='${JSON.stringify(a.edge.props)}'>${Object.entries(a.edge.props).slice(0,2).map(([k,v]) => `${k}=${Array.isArray(v) ? v.join(",") : v}`).join(" ")}</span>` : "";
+      return `<div class="nb" data-id="${encodeURIComponent(a.other)}"><span class="dot" style="background:${color(o.type)}"></span><span class="lbl" title="${a.other}">${o.label || a.other}</span>${props}<span class="p">${hidden.has(o.type) ? "(ẩn)" : ""}</span></div>`; }).join("");
+    return `<div class="group"><h3>${dir === "out" ? "→" : "←"} ${type} <span class="badge">${items.length}</span></h3>${rows}${items.length > 80 ? `<div class="empty">… ${items.length - 80} nữa</div>` : ""}</div>`;
+  }).join("");
+  const props = n.props && Object.keys(n.props).length ? `<div class="group"><h3>props</h3><pre>${escapeHtml(JSON.stringify(n.props, null, 1))}</pre></div>` : "";
+  el.innerHTML = `
+    <h2><span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${color(n.type)};margin-right:6px"></span>${escapeHtml(n.label || n.id)}</h2>
+    <div class="kv">
+      <div>type</div><div><span class="badge">${n.type}</span> <span class="badge">${n.layer}</span></div>
+      <div>project</div><div>${n.project || "<span class='empty'>shared</span>"}</div>
+      <div>id</div><div class="mono">${escapeHtml(n.id)}<button class="copy" data-copy="${encodeURIComponent(n.id)}">copy</button></div>
+      <div>evidence</div><div class="mono">${escapeHtml(evidenceStr(n))}</div>
+      <div>edges</div><div>${(adjacency.get(n.id) || []).length}</div>
+    </div>${groupHtml}${props}`;
+  el.querySelectorAll(".nb").forEach(d => d.addEventListener("click", () => jumpTo(decodeURIComponent(d.dataset.id))));
+  el.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () => navigator.clipboard.writeText(decodeURIComponent(b.dataset.copy))));
+}
+const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---------- boot
+(async () => {
+  resize();
+  await loadProjects();
+  const params = new URLSearchParams(location.hash.slice(1));
+  const slug = params.get("project") || "_global";
+  document.getElementById("project").value = slug;
+  await loadPartition(slug);
+  const node = params.get("node");
+  if (node) setTimeout(() => jumpTo(node), 1000);
+})();
+</script>
+</body>
+</html>

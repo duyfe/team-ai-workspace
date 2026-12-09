@@ -1,8 +1,136 @@
-# ai-workspace — Shared team AI workspace template
+# aiw — team AI workspace
 
-A template for a project's "AI workspace": a separate repo holding the team's AI context (rules, plan, task status, memory, agents, skills), installed into the code repo with symlinks + git hooks. Everyone (devs, BE, managers) works with AI on **the same context** and can ask the AI for the project status.
+One tool for a team's AI work: **project workspaces** (one per real project, each its own git repo), the **feature lifecycle** (00 Requirement → 07 Learn with gates), and the **knowledge base** (architecture, env, decisions, code graph, MCP `kb-graph`). This repo is the **template**: a team clones it, runs `aiw init`, and from then on everything is `aiw …`.
 
-Extracted from a production workspace used by a multi-dev web project (12/2026) — keeps the mechanics that ran in practice, drops everything project-specific (framework rules, page migration, hosting, project data).
+## Use it
+
+Step-by-step install: **[docs/install.md](docs/install.md)** (people) · **[docs/install-ai.md](docs/install-ai.md)** (runbook for an AI agent doing it for you). Short version:
+
+```bash
+# 1. once per team: clone the template, make it the team's repo
+git clone <aiw template url> ~/projects/<team>-aiw && cd ~/projects/<team>-aiw
+bin/aiw init --name "<Team>" --remote <team repo url>          # this folder becomes the team repo (origin = team, upstream = template)
+git add -A && git commit -m "team: init" && git push -u origin main
+
+# 2. every teammate: clone the team repo, set up the machine
+git clone <team repo url> ~/projects/<team>-aiw && cd ~/projects/<team>-aiw && bin/aiw init && bin/aiw add --all   # every team project
+bin/aiw cli                                                      # optional: `aiw` everywhere (Windows: prints the PATH command)
+
+# 3. projects: add the ones you work on, then call them by name
+aiw add --name shop --remote <shop workspace repo url>          # empty remote → created from the template · remote with a workspace → cloned
+aiw add --name legacy --path ~/projects/old/legacy-ai-workspace --project … --code-repo … --prefix …   # one made before aiw
+aiw shop install ~/projects/shop/shop-web                       # links it into the code repo (+ knowledge pointer)
+aiw shop status                                                 # git, template version, features, approvals, tasks
+aiw shop flow board · aiw shop flow next F012                   # feature lifecycle of that project
+```
+
+| Command | What it does |
+|---|---|
+| `aiw status [--save]` · `aiw list` | Every project at a glance (+ knowledge freshness); `--save` keeps the week's report in `reports/` |
+| `aiw add --all` · `aiw <p> remote <url>` | Get every team project listed in `projects.json` · give a project its remote (recorded for the team) |
+| `aiw <p> status` · `flow …` · `sync` · `install <repo>` · `share` · `path` | Work on one project |
+| `aiw <p> export` · `aiw <p> candidates` | Knowledge → that project (its own part only) · project lessons → knowledge |
+| `aiw <p> migrate knowledge [--dry-run]` | Move an older workspace's `context/` + `decisions/` into `.ai/knowledge/` (once, after `aiw <p> sync`) |
+| `aiw refresh` · `build` · `viewer` · `test` · `mcp` · `import <old KB>` | Knowledge base tools |
+| `aiw share` | Share team data — knowledge, `projects.json`, `TEAM.md`, `reports/` (team repo only) |
+| `aiw sync` · `aiw upgrade` | Template updates into every project · tool updates from the upstream template |
+| `aiw doctor` · `aiw leaks` | Health check · scan before committing to the template |
+
+In Claude Code (opened in the aiw folder): `/aiw-status`, `/aiw-add`, `/aiw-sync`, `/aiw-knowledge`. Inside a project's code repo: the project's own `/pj-…` skills.
+
+### macOS, Linux and Windows — same commands
+
+| | macOS / Linux | Windows |
+|---|---|---|
+| Needs | git, Python 3.8+ | [Git for Windows](https://git-scm.com/download/win) (its bash runs the workspace scripts), Python 3.8+ from python.org (*Add to PATH*); Developer Mode recommended (real symlinks) |
+| Run aiw | `bin/aiw …` (sh launcher) | `bin\aiw …` in cmd / PowerShell (`aiw.cmd`), `bin/aiw …` in Git Bash |
+| Put `aiw` on PATH | `bin/aiw cli` (symlink into `~/.local/bin`) | `bin\aiw cli` prints the PowerShell command that adds `bin` to your user PATH |
+| Links into a code repo | symlinks | symlinks with Developer Mode; otherwise a junction for `.ai/` and hard links for `CLAUDE.md` / `AGENTS.md` |
+
+`aiw` runs Python in UTF-8 mode on Windows (Vietnamese text, ✅ ❌ in output), finds Git for Windows' bash itself (never WSL's), and prints venv / MCP commands with the right paths (`.venv\Scripts\python.exe`). Line endings are pinned by `.gitattributes` (`.sh`, `.py`, `bin/aiw` LF; `.cmd` CRLF), so a Windows checkout with `core.autocrlf` still runs.
+
+## Structure
+
+Three levels, each its own git repo. Arrows say how data moves; nothing moves any other way.
+
+```mermaid
+flowchart TB
+  UP["aiw template (upstream)<br/>tooling · template/ · KB engine — no data"]
+  subgraph HUB["&lt;team&gt;-aiw — team repo (after aiw init)"]
+    direction TB
+    BIN["bin/aiw — CLI"]
+    TPL["template/ — what every workspace is made from"]
+    KB["kb/knowledge-base/ — team KB<br/>engine + projects/ graph/ (shared: aiw share)"]
+    TEAMF["TEAM.md · projects.json · reports/"]
+    REG["hub/registry.json · STATUS.md<br/>(this machine only)"]
+  end
+  subgraph WS["workspaces/&lt;project&gt;/ — project workspace (own repo, own remote)"]
+    direction TB
+    WORK["Work layer: .ai/tasks · features · status · memory"]
+    KNOW[".ai/knowledge/ — Knowledge layer<br/>_meta.yaml · domain.md · &lt;component&gt;/ · decisions/"]
+    IDX[".ai/index/ — generated by know.py<br/>(never committed)"]
+    SCR["scripts/ install · share · doctor · sync"]
+  end
+  subgraph CODE["&lt;code repo&gt; (the product)"]
+    LINK[".ai/ · CLAUDE.md · AGENTS.md (links)<br/>.claude/ skills + agents (copies)<br/>git hooks post-commit · pre-push"]
+  end
+  UP -- "aiw upgrade" --> HUB
+  TPL -- "aiw add (new) · aiw sync (managed files only)" --> WS
+  KB -. "aiw &lt;p&gt; export (that project only)" .-> KNOW
+  KNOW -- "know.py index" --> IDX
+  WS -- "aiw &lt;p&gt; install &lt;repo&gt;" --> CODE
+  CODE -- "pre-push → share.sh" --> WS
+  BIN -- "aiw status (reads know.py / flow.py)" --> WS
+```
+
+| Layer | Where | Holds | Shared by |
+|---|---|---|---|
+| Tool | `bin/`, `template/`, `kb/knowledge-base` engine | CLI, workspace template, KB scripts / MCP / viewer | upstream → `aiw upgrade` |
+| Team | team repo root | `TEAM.md`, `projects.json`, `reports/`, KB data `kb/knowledge-base/{projects,graph,_imports}` | `aiw share` |
+| Work (per project) | `workspaces/<p>/overlay/.ai/` | tasks, features, status notes, memory, reports | `aiw <p> share` / pre-push hook |
+| Knowledge (per project) | `workspaces/<p>/overlay/.ai/knowledge/` | architecture, env, codebase map, domain, ADRs — checked by `know.py` | same as Work (it is in the same repo) |
+| Machine | `hub/`, `.ai/index/`, `.venv`, MCP config | registry, status snapshot, generated indexes | never |
+
+Folders:
+
+```
+<team>-aiw/                            ← template clone, then the team repo after `aiw init`
+├── bin/aiw, aiw.cmd, aiw.py           launchers (sh · cmd / PowerShell) + the CLI (Python 3.8+, stdlib)
+├── template/                          what every project workspace is made from (see template/README.md)
+├── kb/knowledge-base/                 team knowledge base: engine (scripts, kb-mcp, viewer, tests, templates)
+│     └── projects/ graph/ _imports/   its data — template: never committed · team repo: shared (aiw share)
+├── docs/                              install guides (people · AI), design notes
+├── .claude/skills/aiw-*               skills for sessions opened here
+├── workspaces/<project>/              project workspaces, each its own git repo + remote (never committed here)
+│     ├── scripts/ install.sh SETUP.md docs/
+│     └── overlay/                     installed into the code repo
+│           ├── CLAUDE.md AGENTS.md .claude/
+│           └── .ai/  TEAM.md INDEX.md rules.md tasks/ features/ status/ memory/ …   (Work layer)
+│                 ├── knowledge/  _meta.yaml vocabulary.yaml domain.md <code-repo>/ decisions/ _imports/
+│                 ├── index/      knowledge.md decisions.md verification.md (generated, ignored)
+│                 └── scripts/    flow.py (features) · know.py (knowledge)
+├── hub/registry.json, STATUS.md       this machine's projects + snapshot (never committed)
+├── aiw.team.json                      team repo marker (written by aiw init)
+├── TEAM.md                            team repo: members, roles, who works on which project
+├── projects.json                      team repo: project name → remote, KB project (aiw add; no machine paths)
+└── reports/                           team repo: weekly cross-project status (aiw status --save)
+```
+
+| What | Template (this repo) | Team repo |
+|---|---|---|
+| Tooling, template, knowledge engine | ✔ | ✔ (updates from upstream: `aiw upgrade`) |
+| Knowledge data | never committed (`.gitignore` in each data folder) | shared with `aiw share` |
+| `TEAM.md`, `projects.json`, `reports/` | never exist (`aiw doctor` fails if they do) | shared with `aiw share` |
+| Project workspaces | — | own repos, own remotes (`aiw add`, `aiw <p> share`) |
+| Machine data, knowledge index, MCP config, venv | never | never |
+
+Template updates reach projects through `aiw sync` (untouched files updated, customized files get `<file>.aiw-new`, project data never touched). A project never receives another project's data. Before committing to the template: `aiw leaks` (no project, repo, client org or personal path in tracked files). Moving the folder: `aiw repath --from <old>/kb`. Tests: `python3 -m unittest discover -s tests -v`.
+
+---
+
+## The workspace template
+
+`template/` is also usable without the hub (`init.sh`), which is how the sections below create a workspace.
 
 ## Create a workspace for a new project
 
@@ -53,7 +181,8 @@ Per-file detail: `template/README.md` (the workspace's own README once created).
 | Feature lifecycle: `workflows/lifecycle.md`, `features/`, `templates/feature/`, `scripts/flow.py`, `CHANGELOG.md` | 8 stages (00 Requirement → 07 Learn) with soft gates and hard gates (Plan, Review, Ship); `flow.py` creates feature folders, keeps the board, runs gate checks and is the only writer of stage / gate log |
 | Skills `/pj-flow` + `/pj-req`, `-define`, `-plan`, `-build`, `-test`, `-review`, `-ship`, `-learn` | Board and gates; one skill per stage, each ending with the gate (the AI never approves hard gates) |
 | Agents `code-reviewer`, `security-reviewer` | Review a diff against `.ai/rules.md` / the feature spec, and for security; report only |
-| `context/`, `decisions/`, `governance/`, `playbooks/`, `templates/`, `workflows/`, `retros/` | Skeleton + sample content; 2 ADRs (separate workspace repo, task log + share) |
+| `knowledge/` + `scripts/know.py` | System knowledge with checked frontmatter (vocabulary, verification by a named person, ADRs with status + summary) and a generated index — rules in `overlay/.ai/knowledge/README.md`; 2 ADRs (separate workspace repo, task log + share) |
+| `context/`, `governance/`, `playbooks/`, `templates/`, `workflows/`, `retros/` | Skeleton + sample content |
 | Not included | Framework-specific skills / agents / rules — add your project's own under `overlay/.claude/` and `overlay/.ai/` |
 
 All content is in English. The skills answer in the language the user writes in.
@@ -64,13 +193,13 @@ Fill in before inviting the team (each file has `<…>` or `TODO` placeholders):
 
 1. `overlay/.ai/TEAM.md` — project, members (the "Git username" column must match `git config user.name` on every machine), hot files.
 2. `overlay/AGENTS.md` — repo overview, 5–10 mandatory rules, dev commands.
-3. `overlay/.ai/rules.md`, `context/02-team/*` (tech stack, conventions, DoD), `context/03-project/*` (brief, architecture, codebase map, domain).
+3. `overlay/.ai/rules.md`, `context/02-team/*` (conventions, DoD), `context/03-project/project-brief.md`; knowledge: `overlay/.ai/knowledge/_meta.yaml` (repo URL, devs), `domain.md`, `<code-repo>/{architecture,codebase-map,tech-stack}.md` — then `python3 overlay/.ai/scripts/know.py check` must pass.
 4. `overlay/.ai/tasks/<track>/progress.md` (task table, keep the column order) and `plan.md` (monthly assignments, MD).
 5. `context/01-org/security-policy.md` — allowed AI tools, the repo's secret files.
 6. `docs/05-maintenance.md` — maintainer; `scripts/doctor.sh` — project-specific checks (runtime, test tools).
 7. Commit + push the workspace yourself, then install into the code repo following `SETUP.md`; `scripts/doctor.sh` → `0 fail`.
 
-Tip: open Claude Code in the new workspace and ask it to read the code repo and draft items 2–3 (`AGENTS.md`, `codebase-map.md`, `tech-stack.md`), then review them.
+Tip: open Claude Code in the new workspace and ask it to read the code repo and draft items 2–3 (`AGENTS.md`, `knowledge/<code-repo>/codebase-map.md`, `tech-stack.md`), then review them.
 
 ## Testing the template
 
@@ -90,7 +219,7 @@ Run them after any change to `flow.py`, the feature templates (`overlay/.ai/temp
 
 ## Updating the template
 
-When a workspace built from it improves a script / skill: change it in `template/`, keep the `{{…}}` variables, rerun "Testing the template". Existing workspaces do not pick up new versions automatically — compare and copy what you need (`diff -ru`).
+When a workspace built from it improves a script / skill: change it in `template/`, keep the `{{…}}` variables, run the tests, commit. Children registered in a hub pick it up with `bin/aiw sync <slug>` (customized files get `<file>.aiw-new`); a file that should become template-managed goes into `template/.aiw-managed`. Workspaces made without the hub: `bin/aiw adopt` them first.
 
 ## Feature lifecycle (design notes)
 

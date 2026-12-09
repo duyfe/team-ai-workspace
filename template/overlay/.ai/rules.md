@@ -14,7 +14,7 @@ status: draft
 ## 1. General
 - Comments in source code: English.
 - No hard-coded secrets / environment URLs; use environment variables / config.
-- Follow existing patterns in the repo; do not add libraries on your own (needs the Tech Lead's approval — `context/02-team/tech-stack.md`).
+- Follow existing patterns in the repo; do not add libraries on your own (needs the Tech Lead's approval — `knowledge/{{CODE_REPO}}/tech-stack.md`).
 
 ## 2. <Language / framework>
 | Do | Don't |

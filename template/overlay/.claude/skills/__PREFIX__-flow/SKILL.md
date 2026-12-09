@@ -11,7 +11,7 @@ Process source: `$AI/workflows/lifecycle.md` — open only the section you need 
 ## 0. Locate
 
 - `AI=.ai` (session in `{{CODE_REPO}}`; in a worktree use the main checkout's `.ai`) or `AI=overlay/.ai` (session in `{{WS_NAME}}`). Neither → the workspace is not installed (`SETUP.md`).
-- `FLOW="python3 $AI/scripts/flow.py"`. `WS` = workspace root. Before reading or writing feature state, run `$WS/scripts/share.sh --quiet` so you see teammates' latest gates (failure → say the board may be behind).
+- `PY` = `python3` (macOS / Linux) or `py -3` (Windows) · `FLOW="$PY $AI/scripts/flow.py"`. `WS` = workspace root. Before reading or writing feature state, run `$WS/scripts/share.sh --quiet` so you see teammates' latest gates (failure → say the board may be behind).
 - Who is asking: `git config user.name` → `$AI/TEAM.md` §2 → name + role. Unknown → ask before recording any gate.
 
 ## 1. Modes

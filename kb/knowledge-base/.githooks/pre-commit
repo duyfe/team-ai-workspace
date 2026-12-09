@@ -1,0 +1,10 @@
+#!/bin/sh
+# kb-graph hook — validate KB frontmatter before every commit (build_index.py fails on schema errors).
+# It also regenerates index/, which is untracked by design: nothing is staged here.
+# See knowledge-base/shared/decisions/2026-09-24-untrack-generated-index-artifacts.md
+root="$(git rev-parse --show-toplevel)" || exit 0
+[ -f "$root/knowledge-base/scripts/build_index.py" ] || exit 0
+"${KB_PYTHON:-python3}" "$root/knowledge-base/scripts/build_index.py" || {
+  echo "kb: build_index.py failed — fix the frontmatter above, or commit with --no-verify" >&2
+  exit 1
+}

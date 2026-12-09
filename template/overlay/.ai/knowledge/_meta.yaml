@@ -1,0 +1,10 @@
+# Project + components (rules: README.md). One component = one code repo = one folder in knowledge/.
+project: "{{PROJECT}}"
+components:
+  {{CODE_REPO}}:
+    repo_url: ""          # e.g. github.com/<org>/{{CODE_REPO}} — agents map a repo to its knowledge with it
+    primary_devs: []      # TEAM.md names
+urls: {}                  # e.g. {prod: https://…, dev: https://…}
+# settings:               # optional warning thresholds
+#   proposed_max_days: 30
+#   verified_max_days: 90

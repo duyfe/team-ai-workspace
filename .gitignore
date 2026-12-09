@@ -1,2 +1,17 @@
 .DS_Store
 __pycache__/
+# Hub machine data — never commit (the hub repo is shared tooling; projects / clients stay out)
+/hub/registry.json
+/hub/STATUS.md
+/workspaces/
+# KB: engine tracked; generated index, machine config and venv never tracked
+# projects/, graph/, _imports/: ignored by their own .gitignore (removed in a team instance — aiw team init)
+/kb/knowledge-base/index/
+/kb/knowledge-base/kb-mcp/kb-mcp.config.yaml
+/kb/knowledge-base/scripts/run_graph_benchmark.py
+/kb/knowledge-base/.venv/
+/kb/.mcp.json
+.pytest_cache/
+CLAUDE.local.md
+*.aiw-new
+/hub/backups/

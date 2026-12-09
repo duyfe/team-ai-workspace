@@ -13,7 +13,8 @@
 ## Prerequisites
 - Read/write access to the workspace repo `{{WS_REMOTE}}`.
 - Devs: read access to `{{CODE_REPO}}`.
-- `git`, `bash`, `python3` (row-level merge for `progress.md`), Claude Code (CLI or desktop app).
+- `git`, `bash`, Python 3.8+ (feature lifecycle `flow.py`, row-level merge for `progress.md`), Claude Code (CLI or desktop app).
+- **Windows:** install [Git for Windows](https://git-scm.com/download/win) (its Git Bash runs the scripts below — run them in Git Bash, or let `aiw` run them) and Python from python.org (tick *Add python.exe to PATH*). Turn on *Settings → For developers → Developer Mode* so `install.sh` can make real symlinks; without it, it makes a junction for `.ai/` and hard links for `CLAUDE.md` / `AGENTS.md` (rerun `install.sh` if an editor replaces one of them — `scripts/doctor.sh` tells you). The skills call Python as `python3` on macOS / Linux and `py -3` on Windows.
 
 ## 1. Clone the workspace next to `{{CODE_REPO}}`
 
@@ -63,9 +64,12 @@ Put anything that only applies to your machine in `{{CODE_REPO}}/CLAUDE.local.md
 ../{{WS_NAME}}/scripts/doctor.sh .
 ```
 
-You need `result: 0 fail`. Then open Claude Code in `{{CODE_REPO}}`:
+You need `result: 0 fail`. The `knowledge:` line runs `.ai/scripts/know.py check`: `OK`, or `WARN` with a reason (e.g. empty `repo_url` in `.ai/knowledge/_meta.yaml`). A `FAIL` there → `python3 overlay/.ai/scripts/know.py check` lists the lines to fix. `no .ai/knowledge/_meta.yaml yet` → the workspace predates the knowledge layer: whoever maintains it runs `aiw <project> sync`, then `aiw <project> migrate knowledge`.
+
+Then open Claude Code in `{{CODE_REPO}}`:
 - The first time it asks to approve the `CLAUDE.md` import (the file lives outside the repo) → approve.
 - Try: "Read .ai/TEAM.md and tell me who I am in the team" — the answer must come from the file.
+- Try: "How is {{CODE_REPO}} deployed?" — the answer should cite `.ai/index/knowledge.md` and a file in `.ai/knowledge/` with its verification status.
 - Type `/` → `/{{PREFIX}}-status`, `/{{PREFIX}}-report` are listed.
 
 ## After setup

@@ -1,0 +1,104 @@
+# Controlled vocabulary for .ai/knowledge/ frontmatter — `know.py check` validates every value against it.
+# Managed by the aiw template (updated by `aiw sync`): do not edit here. A project adds its own values in
+# vocabulary.local.yaml (same keys, only additions), e.g.  runtime: [my-platform]
+# Unknown values (e.g. "cloudrun" for "cloud-run") fail the check: add the value first, then use it.
+
+doc_scope: # what one knowledge document covers
+  - overview
+  - architecture
+  - tech-stack
+  - codebase-map
+  - env-vars
+  - cicd
+  - api
+  - data-model
+  - integration
+  - conventions
+  - domain
+  - security
+  - operations # runbooks, monitoring, backups
+
+runtime:
+  - cloud-run
+  - gae
+  - gke
+  - cloud-functions-gen1
+  - cloud-functions-gen2
+  - firebase-hosting
+  - firebase-functions
+  - aws-lambda
+  - aws-ecs
+  - s3-cloudfront # static site on S3 behind CloudFront
+  - kubernetes
+  - vm # self-managed virtual machine / server
+  - cloudflare
+  - vercel
+  - netlify
+  - contentful-app-hosting # app bundle served by the Contentful App Framework
+
+access_control:
+  - public
+  - iap
+  - basic-auth
+  - ip-filter
+  - token-header
+  - iam # caller needs cloud IAM auth (e.g. OIDC)
+  - sso
+  - vpn
+  - contentful-login # reachable only inside the Contentful web app
+
+deploy:
+  - github-actions
+  - gitlab-ci
+  - circleci
+  - cloud-build
+  - terraform
+  - netlify # platform Git integration, no CI workflow in the repo
+  - vercel
+  - manual
+
+verification_status:
+  - unverified # imported or written from memory, not checked against the running code
+  - partially-verified
+  - verified # a named person checked it against the code (know.py verify)
+  - stale # known to be out of date
+
+adr_status: # MADR lifecycle
+  - proposed # written, change not yet applied — warned after 30 days
+  - accepted
+  - rejected
+  - deprecated # no longer valid, not replaced
+  - superseded # replaced: set superseded_by here and supersedes on the new ADR
+
+adr_type:
+  - architecture
+  - incident-fix
+  - cicd
+  - dependency
+  - security
+  - process
+
+origin: # where an imported document came from (source.origin)
+  - repo-code
+  - confluence
+  - gdocs
+  - gsheets
+  - gslides
+  - excel
+  - notion
+  - other
+
+secret_location: # where the secret VALUE lives — knowledge stores names and locations only
+  - secret-manager # cloud secret manager (GCP)
+  - aws-secrets-manager
+  - github-actions
+  - gitlab-ci
+  - circleci
+  - netlify
+  - vercel
+  - local-file # only on developer machines (.env), never deployed
+  - repo-committed # plaintext in a tracked file — a security smell, the value is in git history
+
+secret_role: # how the component relates to the secret
+  - uses # reads it at runtime or build time (default)
+  - defines # infrastructure code creates the secret, never reads it

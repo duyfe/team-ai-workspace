@@ -1,12 +1,12 @@
 ---
 name: {{PREFIX}}-learn
-description: Stage 07 LEARN — mandatory retro (plan vs actual, gate rejections, defects, root causes, actions) and lessons written into domain.md, facts.md, rules.md, ADRs; closes the feature. Use for "retro F012", "lessons learned".
+description: Stage 07 LEARN — mandatory retro (plan vs actual, gate rejections, defects, root causes, actions) and lessons written into knowledge (domain, architecture, ADRs), facts.md, rules.md; closes the feature. Use for "retro F012", "lessons learned".
 argument-hint: 'F<NNN>'
 ---
 
 # /{{PREFIX}}-learn $ARGUMENTS — 07 LEARN (gate)
 
-**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `FLOW="python3 $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
+**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `PY` = `python3` (macOS / Linux) or `py -3` (Windows) · `FLOW="$PY $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
 **Rules:** gate checks are enforced by `$FLOW check`; open `$AI/workflows/lifecycle.md` only at the section cited below, never the whole file. Answer in the user's language.
 
 > **Size `lite`** (`STATE.md` `size: lite`, `lifecycle.md` §6): no separate Learn stage — the short retro is written in `/{{PREFIX}}-ship` before its gate.
@@ -19,11 +19,12 @@ argument-hint: 'F<NNN>'
 4. **Knowledge updates (mandatory)** — each lesson goes where the AI will find it next time, one line each, with the source `(F<NNN> retro)`:
    | Lesson about | Write to |
    |---|---|
-   | Business rule, client preference, domain term | `$AI/context/03-project/domain.md` / `glossary.md` |
+   | Business rule, client preference | `$AI/knowledge/domain.md` (domain term → `$AI/context/02-team/glossary.md`) |
+   | How the system works (architecture, env, integration, codebase map) | the document in `$AI/knowledge/<component>/` (`know.py find`; none yet → `know.py new doc <component> <scope>`); bump `updated:`, and if it was verified set it `stale` unless someone re-verifies |
    | Trap in code / tooling / environment | `$AI/memory/facts.md` (`- [date] [tag] finding → what to do`) |
    | A rule the AI should follow when coding | `$AI/rules.md` (do / don't) |
-   | A decision with trade-offs | new ADR in `$AI/decisions/` (+ `INDEX.md` line) |
+   | A decision with trade-offs | `python3 $AI/scripts/know.py new adr "<title>" [--component C] --feature F<NNN>` (ADRs from Plan: set `accepted` once shipped) |
    | The process itself (gates, templates) | proposal for `workflows/lifecycle.md` — the maintainer decides |
-   List every update in RETRO §4 with its path; nothing to store → `none — <reason>`.
+   List every update in RETRO §4 with its path; nothing to store → `none — <reason>`. Then `python3 $AI/scripts/know.py check` must show 0 errors.
 5. Actions that are real work → tasks in `progress.md` §3 or a new feature (`/{{PREFIX}}-flow new`).
 6. **Gate.** `$FLOW check F<NNN>` green → `$FLOW gate F<NNN> --result PASS --by <asker>` → stage `done`. Share (`$WS/scripts/share.sh`).

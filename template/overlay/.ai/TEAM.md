@@ -41,12 +41,12 @@ Monthly assignments: `.ai/tasks/{{TRACK}}/plan.md`. Budget: <e.g. at most N MD/m
 ## 5. Rules for the AI working with the team
 
 1. Look for information in this order: project status → the preloaded summary, for numbers `.ai/PROJECT-STATUS.md` (`/{{PREFIX}}-status`) → `.ai/status/<name>.md` (only when needed) → `.ai/memory/facts.md` → `.ai/INDEX.md` → open the right file (read its TL;DR first). Never read all of `.ai/`.
-2. Code: follow `.ai/rules.md`. Repo structure: `AGENTS.md`, `.ai/context/03-project/codebase-map.md`.
+2. System knowledge (architecture, env, deploy, decisions): `.ai/index/knowledge.md` / `decisions.md` first, then the one file it points to; say its verification status (`.ai/knowledge/README.md` §4). Code: follow `.ai/rules.md`. Repo structure: `AGENTS.md`, `.ai/knowledge/{{CODE_REPO}}/codebase-map.md`.
 3. Make no assumptions about business rules or client-facing content. Missing information → ask, or state the assumption explicitly.
 4. Never commit, push, open PRs or deploy unless asked. Branch names follow "Branch naming" in `AGENTS.md`.
 5. Never put secrets (`.env*`, tokens, credentials) into chat, logs, code or documents (`.ai/context/01-org/security-policy.md`).
 6. Report real test results: PASS / FAIL / NOT RUN with the reason. Never invent output.
-7. Found something non-obvious → one line in `.ai/memory/facts.md`: `- [YYYY-MM-DD] [tag] Finding → what to do (source)`. New document in `.ai/` → frontmatter + TL;DR + one line in `.ai/INDEX.md`. End of a task session → note in `.ai/tasks/{{TRACK}}/log/<TASK>.md` (`/{{PREFIX}}-status note`); general work → your own `.ai/status/<name>.md`.
+7. Found something non-obvious → one line in `.ai/memory/facts.md`: `- [YYYY-MM-DD] [tag] Finding → what to do (source)`. New document in `.ai/` → frontmatter + TL;DR + one line in `.ai/INDEX.md`; in `.ai/knowledge/` → `know.py new` (indexed automatically, `know.py check` must pass). Never mark knowledge `verified` yourself (`know.py verify` only when that person says so). End of a task session → note in `.ai/tasks/{{TRACK}}/log/<TASK>.md` (`/{{PREFIX}}-status note`); general work → your own `.ai/status/<name>.md`.
 8. Be brief, prefer tables. Answer in the language the user writes in unless asked otherwise.
 
 ## 6. Other context

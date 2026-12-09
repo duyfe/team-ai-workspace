@@ -1,0 +1,21 @@
+# Files of a child workspace that the hub template owns (globs, relative to the child root).
+# `aiw sync` updates them: untouched files are replaced, customized ones get <file>.aiw-new.
+# Everything else is seed data, created once by `aiw new` and never touched again
+# (TEAM.md, AGENTS.md, rules.md, context/, tasks/, features/, memory/, status/, reports/, and knowledge/ except
+# its README.md + vocabulary.yaml: _meta.yaml, vocabulary.local.yaml, documents, ADRs…).
+install.sh
+SETUP.md
+CLAUDE.md
+.gitattributes
+.gitignore
+scripts/*
+docs/*
+overlay/CLAUDE.md
+overlay/.claude/*
+overlay/.ai/scripts/*
+overlay/.ai/templates/*
+overlay/.ai/workflows/lifecycle.md
+overlay/.ai/workflows/ai-workflow-map.md
+overlay/.ai/features/README.md
+overlay/.ai/knowledge/README.md
+overlay/.ai/knowledge/vocabulary.yaml

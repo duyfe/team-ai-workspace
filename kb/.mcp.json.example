@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "kb-graph": {
+      "type": "stdio",
+      "command": "<hub>/kb/knowledge-base/.venv/bin/python",
+      "args": ["<hub>/kb/knowledge-base/kb-mcp/server.py", "--config", "<hub>/kb/knowledge-base/kb-mcp/kb-mcp.config.yaml"]
+    }
+  }
+}

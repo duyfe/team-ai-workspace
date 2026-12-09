@@ -1,0 +1,4 @@
+project: beta
+repos:
+  site:
+    repo_url: https://github.com/example/beta-site

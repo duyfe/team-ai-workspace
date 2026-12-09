@@ -1,0 +1,10 @@
+# kb-graph MCP server config — copy to kb-mcp.config.yaml (gitignored; paths are machine-specific).
+# `aiw kb init` writes it with kb_root set for this machine.
+kb_root: <hub>/kb/knowledge-base
+graph_dir: index/graph          # _global.json + <project>.json partitions (built by scripts/build_index.py)
+autobuild_index: true           # index/ is untracked and generated: rebuild it on startup when missing/stale (~2s)
+token_budget: 2000              # ~4 chars/token; responses above are truncated with a hint
+repos:                          # <project>/<component>: local checkout — used for code graphs and code_graph_stale
+  acme/acme-web: ~/projects/acme/acme-web
+  acme/acme-contact-api: ~/projects/acme/acme-contact-api
+  beta/beta-site: ~/projects/beta/beta-site

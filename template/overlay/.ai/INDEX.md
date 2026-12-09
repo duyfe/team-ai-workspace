@@ -45,21 +45,22 @@
 |---|---|---|
 | `.ai/context/01-org/security-policy.md` | Data levels, allowed AI tools | Handling client data, env |
 | `.ai/context/01-org/data-handling.md` | Redacting sensitive data before giving it to AI | Pasting logs, env, client content |
-| `.ai/context/02-team/tech-stack.md` | Runtime / framework / library versions, what is not used | Adding a library, choosing technology |
 | `.ai/context/02-team/coding-conventions.md` | Branches, commits, PRs, comments | Writing code, opening PRs |
 | `.ai/context/02-team/definition-of-done.md` | Done criteria for a task | Reporting done |
 | `.ai/context/02-team/glossary.md` | Terms, abbreviations | Unknown word |
 | `.ai/context/03-project/project-brief.md` | Goals, scope, milestones, risks | Understanding the project, planning |
-| `.ai/context/03-project/architecture.md` | Components, build / deploy flow, environments | Build, deploy, multi-module changes |
-| `.ai/context/03-project/codebase-map.md` | Which folder does what, where to change X | Finding where to edit |
-| `.ai/context/03-project/domain.md` | Business domain, domain terms, business rules | Changing business logic |
+| `.ai/context/kb/` | Legacy read-only mirror from the hub KB (`aiw kb export`) — superseded by `.ai/knowledge/`, not indexed | Only when `knowledge/` has no entry |
 
-## Decisions
+## Knowledge (what is true about the system) — rules: `.ai/knowledge/README.md`
 | File | Content | Read when |
 |---|---|---|
-| `.ai/decisions/adr-0000-template.md` | ADR template | Writing a new ADR |
-| `.ai/decisions/adr-0001-shared-ai-workspace.md` | The AI workspace is a separate repo, linked / copied into the code repo | Changing install / sharing |
-| `.ai/decisions/adr-0002-task-log-on-commit-and-share.md` | Several devs: task log on commit, share on push, row-level merge | Changing how status is recorded / synced |
+| `.ai/index/knowledge.md` | **One line per knowledge document**: path, scope, verification status, summary (generated, not committed — missing / stale → `python3 .ai/scripts/know.py index`) | Any question about architecture, env, URLs, deploy, tech stack, domain — read this first |
+| `.ai/index/decisions.md` | One line per ADR: date, status, type, summary (generated) | "Why is it like this?", "which decisions are still proposed?" |
+| `.ai/knowledge/<component>/*.md` | architecture, tech-stack, codebase-map, env-vars, … of one component (= code repo) | The index points here; open one file |
+| `.ai/knowledge/domain.md` | Business domain, business rules | Changing business logic |
+| `.ai/knowledge/decisions/`, `<component>/decisions/` | ADRs (project-level / one component) | The decision log points here |
+| `.ai/knowledge/_meta.yaml`, `vocabulary*.yaml` | Components + repos; allowed frontmatter values | Adding a component / a value |
+| `.ai/scripts/know.py` | `check`, `index`, `status`, `find`, `new doc|adr`, `verify` | Writing knowledge, searching it |
 
 ## Working tools
 | File | Content | Read when |
@@ -73,6 +74,7 @@
 
 ## Search by tag
 ```bash
-grep -rl "tags:.*<tag>" .ai/context .ai/decisions
+python3 .ai/scripts/know.py find <words>          # knowledge + ADRs (title, summary, tags, path)
+grep -rl "tags:.*<tag>" .ai/context .ai/knowledge
 grep "\[<tag>\]" .ai/memory/facts.md
 ```

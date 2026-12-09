@@ -6,7 +6,7 @@ argument-hint: '[F<NNN> | "<title>" for an internal feature]'
 
 # /{{PREFIX}}-define $ARGUMENTS — 01 DEFINE (gate)
 
-**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `FLOW="python3 $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
+**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `PY` = `python3` (macOS / Linux) or `py -3` (Windows) · `FLOW="$PY $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
 **Rules:** gate checks are enforced by `$FLOW check`; open `$AI/workflows/lifecycle.md` only at the section cited below, never the whole file. Answer in the user's language.
 
 **Size first** (`lifecycle.md` §6): not a feature at all (bug, chore, migration task, ≤ 0.5 MD, no new behaviour) → stop, it is a normal task in `progress.md`. Otherwise propose `lite` (≤ ~3 MD, low risk, one person, no new FE/BE interface) or `full`, let the user confirm, and set it with `$FLOW size F<NNN> <lite|full> --by <asker> --note …` when it differs. In doubt → `full`.
@@ -14,7 +14,7 @@ argument-hint: '[F<NNN> | "<title>" for an internal feature]'
 ## Steps
 
 1. **Input.** Existing feature → `$FLOW show F<NNN>`; it must be at stage `define` (at `requirement` → the request is not confirmed yet: stop, point to `/{{PREFIX}}-req`). Internal feature without a client request → `$WS/scripts/share.sh --quiet`, `$FLOW new "<title>" --owner <asker> --size <lite|full>` and set `requirement: none — internal request by <name>`.
-2. **Read only what is needed:** `REQ-<NNN>.md`, `$AI/context/03-project/{project-brief,domain}.md`, related decisions (`grep -l <topic> $AI/decisions/*`), facts by tag. For impact on code: `codebase-map.md` (session in `{{CODE_REPO}}` may grep the code; in the workspace, say what needs checking in the code).
+2. **Read only what is needed:** `REQ-<NNN>.md`, `$AI/context/03-project/project-brief.md`, `$AI/knowledge/domain.md`, related knowledge and decisions (`python3 $AI/scripts/know.py find <topic>` — state the verification status of what you use), facts by tag. For impact on code: `$AI/knowledge/<component>/codebase-map.md` (session in `{{CODE_REPO}}` may grep the code; in the workspace, say what needs checking in the code).
 3. **Write `SPEC.md`** (template already in the folder):
    - Goal, in / out of scope (say explicitly what is **not** done).
    - **AC-1…AC-n**, one behaviour each, Given / When / Then with an observable result (screen text, status code, record saved, email sent). No "works correctly", "fast", "user-friendly" without a number. Cover the error / empty / permission cases the request implies.

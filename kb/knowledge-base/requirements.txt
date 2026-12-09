@@ -1,0 +1,21 @@
+# Python dependencies for knowledge-base scripts and the kb-mcp server.
+# Install into the local venv:  .venv/bin/pip install -r requirements.txt
+# Versions verified 2026-09-22 (PyPI + local smoke test on Python 3.13.4 / macOS arm64).
+
+# build_index.py
+pyyaml>=6.0
+
+# Graph layer (scripts/kb_graph, build_code_graph.py) and MCP server (kb-mcp/)
+networkx>=3.3
+mcp>=2.2,<3                       # v2 API: from mcp.server import MCPServer (FastMCP path removed)
+tree-sitter>=0.25,<0.27
+tree-sitter-language-pack>=1.20   # prebuilt grammars: typescript, tsx, javascript, python, hcl, vue, yaml, dockerfile
+
+# Tests
+pytest>=8
+
+# Optional — only for distilling imported documents (_imports/), not needed for the graph layer:
+# openpyxl>=3.1
+# python-pptx>=1.0
+# beautifulsoup4>=4.12
+# lxml>=5

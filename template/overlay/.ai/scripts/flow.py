@@ -34,6 +34,12 @@ import sys
 import unicodedata
 from pathlib import Path
 
+if sys.platform == "win32" and not sys.flags.utf8_mode:   # Windows: UTF-8 for files and output (Vietnamese text, ✅ ❌)
+    import os
+    import subprocess
+    os.environ["PYTHONUTF8"] = "1"
+    sys.exit(subprocess.run([sys.executable, "-X", "utf8", *sys.argv]).returncode)
+
 AI = Path(__file__).resolve().parent.parent
 TRACK = "{{TRACK}}"
 FEATURES = AI / "features"

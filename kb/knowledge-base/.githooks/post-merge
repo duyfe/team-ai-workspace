@@ -1,0 +1,5 @@
+#!/bin/sh
+# kb-graph hook — index/ is generated and untracked, so rebuild it after every pull/merge.
+# See knowledge-base/shared/decisions/2026-09-24-untrack-generated-index-artifacts.md
+# Enable once per clone: git config core.hooksPath knowledge-base/.githooks
+exec "$(git rev-parse --show-toplevel)/knowledge-base/.githooks/rebuild-index.sh"

@@ -1,0 +1,11 @@
+# Minimal vocabulary for the kb-mini fixture.
+runtime: [cloud-run]
+access_control: [public]
+deploy: [github-actions]
+my_role: [owner]
+verification_status: [unverified, verified, partially-verified, stale]
+origin: [confluence, repo-code]
+adr_type: [architecture]
+adr_status: [proposed, accepted]
+secret_location: [secret-manager, github-actions]
+secret_role: [uses, defines]

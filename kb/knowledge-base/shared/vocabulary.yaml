@@ -1,0 +1,77 @@
+# Controlled vocabulary — build_index.py validates every frontmatter value against this file.
+# Unknown values (e.g. "cloudrun" instead of "cloud-run") fail the build.
+# Add new values here FIRST, then use them in frontmatter.
+
+runtime:
+  - cloud-run
+  - gae
+  - firebase-hosting
+  - firebase-functions
+  - cloud-functions-gen1
+  - cloud-functions-gen2 # Cloud Functions gen2 (chay tren Cloud Run ben duoi, nhung deploy bang `gcloud functions deploy --gen2`)
+  - cloudflare
+  - s3-cloudfront # static site on AWS S3 behind CloudFront (e.g. a legacy static path)
+  - netlify # static site hosted on Netlify (e.g. a corporate site)
+  - contentful-app-hosting # static AppBundle uploaded to and served by Contentful App Framework (e.g. a CMS app)
+
+access_control:
+  - public
+  - iap
+  - basic-auth
+  - ip-filter
+  - token-header
+  - contentful-login # only reachable inside Contentful web app by logged-in users of the space where the app is installed
+  - iam # invoker requires GCP IAM auth (OIDC) — e.g. Cloud Functions without --allow-unauthenticated
+
+deploy:
+  - github-actions
+  - manual
+  - terraform
+  - circleci
+  - netlify # Netlify Git integration: builds + deploys on push, no CI workflow in repo
+
+my_role:
+  - owner
+  - tech-lead
+  - advisor
+
+verification_status:
+  - unverified
+  - verified
+  - partially-verified
+  - stale
+
+adr_type:
+  - incident-fix
+  - architecture
+  - cicd
+  - dependency
+  - security
+
+origin:
+  - confluence
+  - gslides
+  - gsheets
+  - gdocs
+  - excel
+  - repo-code
+
+adr_status: # ADR lifecycle, aligned with MADR 4.0.0 (adr.github.io/madr, checked 2026-09-15)
+  - proposed # decision written but change not yet merged/applied/confirmed on target — validator warns after 30 days
+  - accepted
+  - rejected
+  - deprecated # no longer valid, not replaced by another ADR
+  - superseded # replaced by a newer ADR — set `superseded_by` on this file and `supersedes` on the new one
+
+secret_location: # where the secret VALUE lives — KB stores names only (shared/decisions/2026-09-22-secrets-frontmatter-block-for-graph-layer.md)
+  - secret-manager # GCP Secret Manager inside environments.<env>.gcp_project
+  - github-actions # GitHub Actions repository/org secret
+  - circleci # CircleCI project env var / context
+  - aws-secrets-manager
+  - netlify # Netlify site environment variables (Site settings > Environment variables)
+  - local-file # exists only on a developer machine (.env, .envrc) — never deployed
+  - repo-committed # plaintext in a git-tracked file of the repo itself (e.g. env.yml) — security smell, value lives in git history
+
+secret_role: # how the component relates to the secret (graph edge type)
+  - uses # component reads the secret at runtime/build (default) -> USES_SECRET
+  - defines # IaC component creates the secret shell, never reads it -> DEFINES_SECRET

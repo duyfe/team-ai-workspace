@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerates the "Directory tree" block in context/03-project/codebase-map.md
+# Regenerates the "Directory tree" block in knowledge/{{CODE_REPO}}/codebase-map.md
 # Usage (from the code repo root): .ai/scripts/gen-codebase-map.sh [code-dir] [depth]
 # Example: .ai/scripts/gen-codebase-map.sh src 3
 # Run it monthly (or in CI) to keep the map current.
@@ -7,7 +7,7 @@ set -euo pipefail
 
 ROOT="${1:-.}"
 DEPTH="${2:-3}"
-MAP="$(dirname "$0")/../context/03-project/codebase-map.md"
+MAP="$(dirname "$0")/../knowledge/{{CODE_REPO}}/codebase-map.md"
 EXCLUDE='node_modules|.git|dist|build|coverage|vendor|__pycache__|.next|target'
 
 if command -v tree >/dev/null 2>&1; then

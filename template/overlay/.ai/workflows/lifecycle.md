@@ -22,7 +22,7 @@ status: active
 | 04 | TEST | gate | Every AC has a matching test with a real result — no AC left out | `TEST-REPORT.md` | `/{{PREFIX}}-test` | QA / Dev |
 | 05 | REVIEW | **hard gate** | Check against the spec, adversarial review, security check (Opus `security-reviewer` only when risk / sensitive area — skill §3); every finding has a clear verdict | `REVIEW-REPORT.md` | `/{{PREFIX}}-review` | Reviewer (not the author) |
 | 06 | SHIP | **hard gate** | Verify every gate passed, summarise the change. **A person decides the release** | entry in `.ai/CHANGELOG.md` | `/{{PREFIX}}-ship` | CTL / PM |
-| 07 | LEARN | gate | Retro is mandatory. Business and system lessons go back into project knowledge | `RETRO.md` + updates to `memory/facts.md`, `rules.md`, `context/`, `decisions/` | `/{{PREFIX}}-learn` | Feature owner |
+| 07 | LEARN | gate | Retro is mandatory. Business and system lessons go back into project knowledge | `RETRO.md` + updates to `knowledge/` (documents, ADRs), `memory/facts.md`, `rules.md` | `/{{PREFIX}}-learn` | Feature owner |
 
 Stage values in `STATE.md`: `requirement → define → plan → build → test → review → ship → learn → done` (also `dropped`). A feature created without a request file starts at `define`. Not every piece of work is a feature, and small features merge stages: size 0 / `lite` / `full` in §6.
 
