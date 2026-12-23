@@ -16,6 +16,16 @@ flowchart LR
   P -. spec unclear / CR .-> D
 ```
 
+## Not everything is a feature — pick the size
+
+| Size | Typical work | What you do | Approvals |
+|---|---|---|---|
+| **0 — task** | Bug, chore, refactor, migration task, ≤ 0.5 MD, no new behaviour | As before: row in `progress.md`, branch, PR | PR review |
+| **1 — `lite`** | Small feature ≤ ~3 MD, low risk, one person | 4 touches: Define+Plan → Build → Test+Review → Ship+Retro | Tech Lead (plan), CTL / PM (ship) |
+| **2 — `full`** | Client request with acceptance, medium / high risk, several people, new interface | All 8 stages | Tech Lead, reviewer, CTL / PM |
+
+`/{{PREFIX}}-flow next F012` runs the stages one after another and stops only when a person is needed (a question, an approval, a task owned by someone else). Rules and limits: `lifecycle.md` §6.
+
 ## Gates in one minute
 
 | | Gate (soft) | Hard gate (Plan, Review, Ship) |
@@ -60,7 +70,9 @@ Feature state reaches teammates like everything else in `.ai/`: on the next code
 
 | Command | What it does |
 |---|---|
-| `new "<title>" [--owner NAME] [--req]` | New folder `F<NNN>-<slug>/` with STATE + SPEC (+ REQ with `--req`, starting at stage 00) |
+| `new "<title>" [--owner NAME] [--req] [--size lite\|full]` | New folder `F<NNN>-<slug>/` with STATE + SPEC (+ REQ with `--req`, starting at stage 00; + PLAN for `lite`) |
+| `next F012 [--json]` | What to do now: `work` (which skill), `record_pass`, `await_approval` (who), `none` |
+| `size F012 lite\|full --by NAME --note …` | Change the size before Build |
 | `board [--all] [--json]` | Every open feature: stage → gate, owner, risk, tasks ✅/total, updated, ⚠ stale (> 5 days) |
 | `show F012` | Stage, gate log, tasks, checks of the current gate, next skill |
 | `check F012 [--stage S]` | Automatic gate checks; exit 1 when one fails |

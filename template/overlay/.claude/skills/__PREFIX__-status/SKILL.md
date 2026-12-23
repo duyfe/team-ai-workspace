@@ -14,6 +14,7 @@ The AI workspace stores the project's information and status so anyone can ask t
 - `AI=overlay/.ai` when `overlay/.ai/TEAM.md` exists (session opened in `{{WS_NAME}}`, e.g. the CTL).
 - Neither → say the workspace is not installed and point to `SETUP.md` of `{{WS_NAME}}`.
 - `WS` = the workspace root (`realpath $AI/../..`).
+- `PY` = `python3` (macOS / Linux) or `py -3` (Windows) — for `$AI/scripts/flow.py`.
 - `T=$AI/tasks/{{TRACK}}` (the main track). Other folders under `$AI/tasks/` are extra tracks: include them only when asked or when they have 🟡 rows.
 - `PROJECT-STATUS.md` is a per-machine snapshot (gitignored, so teammates never conflict on it). Missing → run **update** first (create it with the layout in §3), then answer.
 - `PROJECT-STATUS-SUMMARY.md` (also gitignored) is the short version loaded into every session by `CLAUDE.md`. It is written only by **update** (§3) and is never enough to answer from: always read the full `PROJECT-STATUS.md`.
@@ -24,12 +25,12 @@ Sources, in order of authority (they win over `PROJECT-STATUS.md` when they disa
 | Source | Owns |
 |---|---|
 | `$T/progress.md` | Status of **active** tasks (§2), open decisions (§5), plan change log (§6) |
-| `python3 $AI/scripts/flow.py counts --json` | Task counts per group **including finished tasks archived** in `$T/progress-archive.md`, and the IDs of ✅ tasks — never read the archive file for counts |
+| `$PY $AI/scripts/flow.py counts --json` | Task counts per group **including finished tasks archived** in `$T/progress-archive.md`, and the IDs of ✅ tasks — never read the archive file for counts |
 | `$T/plan.md` | Who does what each month, MD plan and actuals, milestones, out-of-scope |
 | `$T/log/<TASK>.md` | Per-task timeline: commits (written by the post-commit hook) + notes from the dev / AI (state, what is left, blockers) |
 | `$T/runs/<name>/report.md` | Results of long runs (skills, analyses) |
 | `$AI/status/<name>.md` (one file per person, imported by `$AI/STATUS.md`) | Latest sessions: done / in progress / blocked |
-| `$AI/features/F<NNN>-*/STATE.md` via `python3 $AI/scripts/flow.py board --json` / `show F<NNN>` | Feature lifecycle: stage, gate log, waiting approvals (process: `$AI/workflows/lifecycle.md`) |
+| `$AI/features/F<NNN>-*/STATE.md` via `$PY $AI/scripts/flow.py board --json` / `show F<NNN>` | Feature lifecycle: stage, gate log, waiting approvals (process: `$AI/workflows/lifecycle.md`) |
 | `$AI/TEAM.md` | People, roles, git aliases |
 | `git log` of `{{CODE_REPO}}` (only when the session is in the repo) | What actually landed |
 
@@ -52,7 +53,7 @@ Sources, in order of authority (they win over `PROJECT-STATUS.md` when they disa
 1. Read the full `$AI/PROJECT-STATUS.md` (the preloaded summary is not enough). Answer from it when it covers the question.
 2. Need detail or a specific task / person → open only the matching source section.
    - "How far is task X?" → progress row of X + `log/X.md`. Not in `progress.md` → it is finished and archived: `grep "^| X |" $T/progress-archive.md` + `$T/log/archive/X.md` (read archived files only for such a question) (latest note first, then last commits: date, who, what) + related run reports. Answer: status · done · remaining · blocked · last commit (date, who) · sources.
-   - "Where is feature F<NNN> / the login feature?" → `python3 $AI/scripts/flow.py show F<NNN>`: stage, gate log, ❌ items blocking the gate, who must act next.
+   - "Where is feature F<NNN> / the login feature?" → `$PY $AI/scripts/flow.py show F<NNN>`: stage, gate log, ❌ items blocking the gate, who must act next.
    - "What is <person> working on?" → tasks assigned in `plan.md` for the current month + logs where that person committed in the last 7 days + their `status/<name>.md`.
 3. Every answer ends with `Sources:` the files used and their "updated" date.
 4. Staleness check — say so in one line and suggest `/{{PREFIX}}-status update` when:
@@ -99,10 +100,10 @@ sources:
 | 1b Features by stage | `flow.py board --json`: one row per open feature (ID, title, stage → next gate, owner, tasks ✅/total, updated, ⚠ stale); then counts per stage; then **waiting for approval** = features at `plan` / `review` / `ship` whose `flow.py check` is green (name who must approve, `lifecycle.md` §2.3); waiting on client = stage `requirement` with `Client confirmed: pending`. Copy waiting items into §4 |
 | 2 This month / next month | Current and next month rows of the `plan.md` assignment table and milestones |
 | 3 By person | Every member of `TEAM.md`: plan rows + task logs (last commit, latest note) + 🟡 rows in progress + `status/<name>.md`; unanswered handoff notes (§1) addressed to the person go into "Waiting on" |
-| 4 Decisions needed | progress §5 "Open" + ADRs with status Proposed + "Blockers / decisions needed" in every `status/*.md` + ❓ items in run reports. Number them (#1, #2…) and keep numbers stable; remove items resolved in a source |
+| 4 Decisions needed | progress §5 "Open" + ADRs with status proposed (`.ai/index/decisions.md` / `know.py status`) + "Blockers / decisions needed" in every `status/*.md` + ❓ items in run reports. Number them (#1, #2…) and keep numbers stable; remove items resolved in a source |
 | 5 Risks | Keep existing rows (Level: High / Medium / Low), update signals (MD actual vs plan, 🟡 tasks without update for 5+ working days, slipping milestones); add new ones from sources |
 | 6 Recent | Last 5 working days from active task logs `$T/log/*.md` (never `log/archive/`; commits + notes), progress §6, `status/*.md`, run reports; at most ~10 rows, one row per task per day |
-| 7 Data reliability | More than ~20 ✅ / ⛔ rows still in progress §2 → suggest `python3 $AI/scripts/flow.py archive` (maintainer, after `share.sh`). Contradictions between sources (stale headers, counts that do not add up, plan vs TEAM.md, tasks committed but not claimed) |
+| 7 Data reliability | More than ~20 ✅ / ⛔ rows still in progress §2 → suggest `$PY $AI/scripts/flow.py archive` (maintainer, after `share.sh`). Contradictions between sources (stale headers, counts that do not add up, plan vs TEAM.md, tasks committed but not claimed) |
 
 Then rewrite `$AI/PROJECT-STATUS-SUMMARY.md` from the new `PROJECT-STATUS.md` (no other source). It is loaded into every session so that anyone sees at a glance the project status, each member's progress and what the team is waiting on. Keep it **≤ ~2,000 characters**, no frontmatter, no tables; drop detail, never drop a member:
 
@@ -160,7 +161,7 @@ Then say: the file reaches the remote on the next code push (pre-push hook) or `
 
 ## 5. Mode: note (dev records progress)
 
-`/{{PREFIX}}-status note <TASK> <text>` or "record the status of A-6: …" → add a dated line at the top of the "Notes" section of `$T/log/<TASK>.md`. Task finished and archived (row only in `$T/progress-archive.md`, log in `$T/log/archive/`): the note says work restarts → ask whether it is a small fix before release (`python3 $AI/scripts/flow.py reopen <TASK> --by <name> --note …`) or new work (new task, `Refs: <TASK>` — `lifecycle.md` §5); otherwise append the note to `$T/log/archive/<TASK>.md` and leave the archive row alone. Never create a second log for an archived task (create the file with the same layout as the hook if missing: `# <TASK> — <task name>`, header quote lines, `## Notes`, `## Commits` table):
+`/{{PREFIX}}-status note <TASK> <text>` or "record the status of A-6: …" → add a dated line at the top of the "Notes" section of `$T/log/<TASK>.md`. Task finished and archived (row only in `$T/progress-archive.md`, log in `$T/log/archive/`): the note says work restarts → ask whether it is a small fix before release (`$PY $AI/scripts/flow.py reopen <TASK> --by <name> --note …`) or new work (new task, `Refs: <TASK>` — `lifecycle.md` §5); otherwise append the note to `$T/log/archive/<TASK>.md` and leave the archive row alone. Never create a second log for an archived task (create the file with the same layout as the hook if missing: `# <TASK> — <task name>`, header quote lines, `## Notes`, `## Commits` table):
 `- [YYYY-MM-DD] <name>: <status> · done … · remaining … · blocked …`
 A note for another person (`→ <B>: …`, "remind Binh …") → `- [YYYY-MM-DD] <name> → <B>: <status> · <text>`; it is shown to B as a handoff note (§1).
 Also offer this at the end of a work session on a task. If the task status changes (🟡 → ✅), update only its §2 row in `progress.md` (not §1, not §6). Then remind: the note reaches teammates on the next `git push` of code (pre-push hook) or `scripts/share.sh`.

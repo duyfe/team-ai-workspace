@@ -15,7 +15,7 @@
 ## Consistency
 - [ ] Follows `coding-conventions.md`
 - [ ] Uses libraries/patterns already in the project, no new patterns of its own
-- [ ] Does not contradict ADRs in `decisions/`
+- [ ] Does not contradict accepted ADRs (`.ai/index/decisions.md`)
 
 ## Tests
 - [ ] Tests exist and check real behaviour (not just written to pass)

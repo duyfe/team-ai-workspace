@@ -39,8 +39,12 @@ fi
 # Row-level merge for progress.md / plan.md (.gitattributes merge=table-rows), so two people
 # editing adjacent task rows do not conflict. Registered here because git config is per clone;
 # without python3 git keeps its normal text merge.
-if command -v python3 >/dev/null 2>&1; then
-  drv='python3 scripts/merge-table-rows.py %O %A %B %L'
+# Python 3.8+: python3 on macOS / Linux, python on Windows (skips the Store alias stub)
+PY=""; for c in python3 python; do
+  if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' >/dev/null 2>&1; then PY="$c"; break; fi
+done
+if [[ -n "$PY" ]]; then
+  drv="$PY scripts/merge-table-rows.py %O %A %B %L"
   [[ "$(git config --get merge.table-rows.driver)" == "$drv" ]] || {
     git config merge.table-rows.name "row-level merge for markdown tables (ai-workspace)"
     git config merge.table-rows.driver "$drv"
@@ -67,6 +71,12 @@ if ! git pull -q --rebase --autostash; then
 fi
 
 git push -q 2>/dev/null && say "share: workspace pushed" || { echo "share: push failed (network / permissions?)" >&2; exit 1; }
+
+# Teammates' knowledge changes → rebuild this machine's index (best effort: errors never fail the share)
+if [[ -n "$PY" && -f overlay/.ai/scripts/know.py && -f overlay/.ai/knowledge/_meta.yaml ]]; then
+  "$PY" overlay/.ai/scripts/know.py index --quiet >/dev/null 2>&1 && say "share: knowledge index rebuilt" \
+    || say "share: knowledge has errors, index not rebuilt — python3 overlay/.ai/scripts/know.py check"
+fi
 
 # New agents/skills from teammates
 [[ -n "$REPO" && "$REPO" != "$WS" && -e "$REPO/.git" ]] && "$WS/scripts/sync.sh" "$REPO" >/dev/null 2>&1 && say "share: agents/skills synced into $REPO"

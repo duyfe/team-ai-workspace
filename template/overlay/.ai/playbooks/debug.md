@@ -2,7 +2,7 @@
 
 ## Prompt
 ```
-Read context/03-project/architecture.md.
+Read .ai/knowledge/{{CODE_REPO}}/architecture.md (check its verification status).
 I have the error below. Please:
 1. Summarise the symptom
 2. Give 3 hypotheses for the cause, ranked by likelihood

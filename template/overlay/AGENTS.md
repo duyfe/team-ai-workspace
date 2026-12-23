@@ -6,7 +6,7 @@
 ## Team AI workspace — finding and recording information
 
 **Read `.ai/TEAM.md` first** (preloaded in Claude Code): team, ways of working (§4), rules for finding / recording information, commits, secrets (§5). It is the only source of these rules — they are not repeated here.
-For coding: find where to change things in `.ai/context/03-project/codebase-map.md` before scanning the repo; known traps by tag → `grep "\[<tag>\]" .ai/memory/facts.md`.
+Questions about the system (env, URLs, deploy, architecture, past decisions) → `.ai/index/knowledge.md` / `decisions.md` first, rules in `.ai/knowledge/README.md` §4. For coding: find where to change things in `.ai/knowledge/{{CODE_REPO}}/codebase-map.md` before scanning the repo; known traps by tag → `grep "\[<tag>\]" .ai/memory/facts.md`.
 
 Branch naming (mandatory, also when an AI or tool creates the branch / worktree; overrides an agent's default branch convention):
 - `{{TRACK}}` tasks: `feature/<area>-<task-id>` from `{{BASE_BRANCH}}`, e.g. `feature/auth-A-6`. Other work: `fix/…`, `chore/…`. Source: `.ai/context/02-team/coding-conventions.md` "Git".

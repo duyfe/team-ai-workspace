@@ -1,0 +1,4 @@
+# Upstream (aiw tool repo): KB project data is never committed here.
+# A team instance (`bin/aiw team init`) deletes this file so the team shares its KB data in its own repo.
+*
+!.gitignore

@@ -339,6 +339,100 @@ class FlowTest(unittest.TestCase):
         self.assertIn("No features yet", self.flow("board", ok=True).stdout)
         self.assertIn("F001", self.flow("board", "--all", ok=True).stdout)
 
+    # ---------- size: lite merges gates ----------
+
+    def nxt(self, fid: str = "F001") -> dict:
+        return json.loads(self.flow("next", fid, "--json", ok=True).stdout)
+
+    def test_lite_happy_path_has_three_gates_and_two_approvals(self):
+        self.flow("new", "Small thing", "--owner", "Chi", "--size", "lite", ok=True)
+        self.assertEqual(sorted(p.name for p in self.feature_dir().iterdir()), ["PLAN.md", "SPEC.md", "STATE.md"])
+        self.assertEqual(self.state()["size"], "lite")
+        self.write("SPEC.md", SPEC_OK.replace("requirement: REQ-001", "requirement: none — internal by Chi"))
+        self.write("PLAN.md", PLAN_OK)
+        self.add_tasks()
+        # Define+Plan is one HARD gate; CONTRACT is optional in lite
+        self.assertIn("HARD gate", self.flow("gate", "F001", "--result", "PASS", "--by", "An", ok=False).stderr)
+        self.assertEqual(self.nxt()["action"], "await_approval")
+        self.assertEqual(self.nxt()["approver"], "Tech Lead")
+        self.flow("gate", "F001", "--result", "APPROVED", "--by", "An", ok=True)
+        self.assertEqual(self.state()["stage"], "build")
+        self.assertFalse((self.feature_dir() / "CONTRACT.md").exists())
+        self.add_tasks("✅", "✅")
+        self.assertEqual(self.nxt()["action"], "record_pass")
+        self.flow("gate", "F001", "--result", "PASS", "--by", "An", ok=True)
+        self.assertTrue((self.feature_dir() / "TEST-REPORT.md").is_file())
+        self.assertTrue((self.feature_dir() / "REVIEW-REPORT.md").is_file())
+        # Test+Review: one soft gate running both stages' checks
+        self.write("TEST-REPORT.md", TEST_OK)
+        out = self.flow("check", "F001", ok=False).stdout
+        self.assertIn("[review]", out)
+        self.write("REVIEW-REPORT.md", REVIEW_OK)
+        self.flow("gate", "F001", "--result", "PASS", "--by", "Chi", ok=True)
+        self.assertEqual(self.state()["stage"], "ship")
+        self.assertTrue((self.feature_dir() / "RETRO.md").is_file())
+        # Ship+Learn: CHANGELOG and RETRO, hard gate, closes the feature
+        self.replace(self.ai / "CHANGELOG.md", "## [Unreleased]", "## [Unreleased]\n- [F001] Small thing")
+        out = self.flow("check", "F001", ok=False).stdout
+        self.assertIn("[learn]", out)
+        self.assertIn("gate 01 define+plan passed (APPROVED)", out)
+        self.write("RETRO.md", RETRO_OK)
+        self.assertEqual(self.nxt()["approver"], "CTL / PM")
+        self.flow("gate", "F001", "--result", "APPROVED", "--by", "Chi", ok=True)
+        self.assertEqual(self.state()["stage"], "done")
+        self.assertEqual(self.nxt()["action"], "none")
+        log = (self.feature_dir() / "STATE.md").read_text()
+        for stage, res in [("define", "APPROVED"), ("build", "PASS"), ("test", "PASS"), ("ship", "APPROVED")]:
+            self.assertIn(f"| {stage} | {res} |", log)
+        self.assertNotIn("| plan |", log)
+        self.assertNotIn("| review |", log)
+
+    def test_lite_define_gate_runs_plan_checks_and_rejects_unknown_back_stage(self):
+        self.flow("new", "Small", "--owner", "Chi", "--size", "lite", ok=True)
+        self.write("SPEC.md", SPEC_OK.replace("requirement: REQ-001", "requirement: none"))
+        out = self.flow("check", "F001", ok=False).stdout
+        self.assertIn("[plan] PLAN.md has no placeholders", out)
+        self.assertNotIn("CONTRACT", out)
+        self.assertEqual(self.nxt()["action"], "work")
+        self.assertTrue(self.nxt()["missing"])
+        self.write("PLAN.md", PLAN_OK)
+        self.add_tasks()
+        self.flow("gate", "F001", "--result", "APPROVED", "--by", "An", ok=True)
+        r = self.flow("gate", "F001", "--result", "REJECTED", "--back-to", "plan", "--by", "An", "--note", "x", ok=False)
+        self.assertIn("lite", r.stderr)
+        self.flow("gate", "F001", "--result", "REJECTED", "--back-to", "define", "--by", "An", "--note", "scope", ok=True)
+        self.assertEqual(self.state()["stage"], "define")
+
+    def test_size_change_only_before_build(self):
+        self.to_stage("plan")  # full feature at plan
+        self.flow("size", "F001", "full", "--by", "Chi", "--note", "x", ok=False)  # same size
+        self.flow("size", "F001", "lite", "--by", "AI", "--note", "x", ok=False)
+        self.flow("size", "F001", "lite", "--by", "Chi", "--note", "only 1 MD", ok=True)
+        st = self.state()
+        self.assertEqual((st["size"], st["stage"]), ("lite", "define"))  # lite has no separate plan stage
+        self.assertIn("| size | full → lite | Chi | only 1 MD |", (self.feature_dir() / "STATE.md").read_text())
+        self.flow("size", "F001", "full", "--by", "Chi", "--note", "grew", ok=True)
+        self.assertEqual(self.state()["stage"], "define")
+        # full again: define is a soft gate
+        self.write("SPEC.md", SPEC_OK)
+        self.flow("gate", "F001", "--result", "PASS", "--by", "Chi", ok=True)
+        self.write("CONTRACT.md", "# CONTRACT\nN/A — none\n")
+        self.write("PLAN.md", PLAN_OK)
+        self.add_tasks()
+        self.flow("gate", "F001", "--result", "APPROVED", "--by", "An", ok=True)
+        r = self.flow("size", "F001", "lite", "--by", "Chi", "--note", "x", ok=False)
+        self.assertIn("only before Build", r.stderr)
+
+    def test_old_features_without_size_are_full_and_board_shows_size(self):
+        self.flow("new", "Old", "--owner", "Chi", ok=True)
+        state = self.feature_dir() / "STATE.md"
+        state.write_text(re.sub(r"^size:.*\n", "", state.read_text(), flags=re.M))
+        self.assertNotIn("size:", state.read_text())
+        rows = json.loads(self.flow("board", "--json", ok=True).stdout)
+        self.assertEqual(rows[0]["size"], "full")
+        self.assertEqual(rows[0]["next_gate"], "01 define")
+        self.assertIn("| full |", self.flow("board", ok=True).stdout)
+
     # ---------- archive of finished tasks ----------
 
     def set_rows(self, **status: str) -> Path:

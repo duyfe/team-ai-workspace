@@ -1,0 +1,17 @@
+#!/bin/sh
+# aiw launcher for macOS, Linux and Git Bash on Windows: runs bin/aiw.py with Python 3.8+.
+# (Windows cmd / PowerShell use bin/aiw.cmd.) Works through a symlink, e.g. ~/.local/bin/aiw.
+self=$0
+while [ -L "$self" ]; do
+  link=$(readlink "$self")
+  case $link in /*) self=$link ;; *) self=$(dirname "$self")/$link ;; esac
+done
+dir=$(cd "$(dirname "$self")" && pwd)
+for py in python3 python "py -3"; do
+  # skip Windows "App execution alias" stubs and Python 2
+  if $py -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' >/dev/null 2>&1; then
+    exec $py "$dir/aiw.py" "$@"
+  fi
+done
+echo "aiw: Python 3.8+ not found (install it from python.org; on Windows tick 'Add python.exe to PATH')" >&2
+exit 127

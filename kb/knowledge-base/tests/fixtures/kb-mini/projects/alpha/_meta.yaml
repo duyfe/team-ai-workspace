@@ -1,0 +1,14 @@
+project: alpha
+client_dept: 'Dept A'
+repos:
+  web:
+    repo_url: https://github.com/example/alpha-web
+    primary_devs: [dev-a]
+    my_role: owner
+  api:
+    repo_url: https://github.com/example/alpha-api
+    my_role: owner
+  infra:
+    repo_url: https://github.com/example/alpha-infra
+urls:
+  prod: https://alpha.example/

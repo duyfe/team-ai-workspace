@@ -76,11 +76,11 @@ echo "Creating $TARGET"
 mkdir -p "$TARGET"
 TARGET="$(cd "$TARGET" && pwd)"
 # Copy the template (dotfiles included), without OS junk
-(cd "$TPL" && tar cf - --exclude .DS_Store .) | (cd "$TARGET" && tar xf -)
+(cd "$TPL" && tar cf - --exclude .DS_Store --exclude .aiw-managed .) | (cd "$TARGET" && tar xf -)
 
-# Rename paths holding __PREFIX__ / __TRACK__ (deepest first)
-find "$TARGET" -depth \( -name '*__PREFIX__*' -o -name '*__TRACK__*' \) | while read -r p; do
-  base="$(basename "$p")"; new="${base//__PREFIX__/$PREFIX}"; new="${new//__TRACK__/$TRACK}"
+# Rename paths holding __PREFIX__ / __TRACK__ / __CODE_REPO__ (deepest first)
+find "$TARGET" -depth \( -name '*__PREFIX__*' -o -name '*__TRACK__*' -o -name '*__CODE_REPO__*' \) | while read -r p; do
+  base="$(basename "$p")"; new="${base//__PREFIX__/$PREFIX}"; new="${new//__TRACK__/$TRACK}"; new="${new//__CODE_REPO__/$CODE_REPO}"
   mv "$p" "$(dirname "$p")/$new"
 done
 
@@ -91,7 +91,7 @@ find "$TARGET" -type f ! -path '*/.git/*' -print0 | while IFS= read -r -d '' f; 
   perl -pi -e 's/\{\{(PROJECT|PREFIX|CODE_REPO|TRACK|BASE_BRANCH|WS_BRANCH|WS_REMOTE|WS_NAME|TODAY)\}\}/$ENV{$1}/g' "$f"
 done
 
-chmod +x "$TARGET/install.sh" "$TARGET"/scripts/*.sh "$TARGET"/scripts/hooks/* "$TARGET/scripts/merge-table-rows.py" "$TARGET/overlay/.ai/scripts/"*.sh "$TARGET/overlay/.ai/scripts/flow.py"
+chmod +x "$TARGET/install.sh" "$TARGET"/scripts/*.sh "$TARGET"/scripts/hooks/* "$TARGET/scripts/merge-table-rows.py" "$TARGET/overlay/.ai/scripts/"*.sh "$TARGET/overlay/.ai/scripts/flow.py" "$TARGET/overlay/.ai/scripts/know.py"
 
 # Skill copy for sessions opened in the workspace itself (sync.sh keeps it up to date later)
 mkdir -p "$TARGET/.claude/skills"

@@ -1,0 +1,5 @@
+# Code graphs ARE tracked (they are inputs: built from source repos not every dev clones, and
+# sharded one file per component so two devs rarely touch the same one). A textual line-merge of
+# them would silently produce a syntactically valid but semantically wrong graph, so forbid it:
+# a real overlap must surface as a conflict and be resolved by rebuilding, never by merging.
+graph/code/*.json -merge -diff linguist-generated=true

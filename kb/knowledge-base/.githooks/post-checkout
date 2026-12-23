@@ -1,0 +1,5 @@
+#!/bin/sh
+# kb-graph hook — rebuild the generated index after a branch switch.
+# $3 == 1 means a branch checkout; skip single-file checkouts.
+[ "$3" = "1" ] || exit 0
+exec "$(git rev-parse --show-toplevel)/knowledge-base/.githooks/rebuild-index.sh"

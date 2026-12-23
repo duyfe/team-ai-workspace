@@ -65,6 +65,7 @@ The main track is `tasks/{{TRACK}}/`. For another track (sub-project, large chan
 | Sharing via | What to do |
 |---|---|
 | Git (recommended) | Commit + push. Others get it on `share.sh` / code push; agents / skills are synced automatically |
+| From the hub template | In the hub: `bin/aiw sync {{WS_NAME}} --dry-run`, then sync; merge each `<file>.aiw-new`, delete it, sync again; commit + share this workspace |
 | Zip (temporary) | Zip the folder without `backups/`, `.git/`, `.share.log`, `runs/*/qa/`; ask recipients to send back their logs / notes before extracting over theirs |
 
 Before releasing: scan for secrets (`grep -rnIE "token|password|secret|AKIA|ghp_|glpat-" overlay`), run `doctor.sh` on your machine.
@@ -75,8 +76,8 @@ Before releasing: scan for secrets (`grep -rnIE "token|password|secret|AKIA|ghp_
 |---|---|
 | Weekly | Check `log/_no-task.md` — remind people to add task IDs; check `.share.log` for errors |
 | Start of month | Playbook `monthly-start.md`; update the month table in `plan.md` |
-| Month end | `scripts/share.sh` then `python3 overlay/.ai/scripts/flow.py archive` (moves finished tasks out of `progress.md`, see `--dry-run` first), share again; fill actual MD; move stable lines from `memory/facts.md` into `context/` or `rules.md`; trim `status/<name>.md`; `.ai/scripts/gen-codebase-map.sh <dir> 3` (from the code repo root) |
-| After a technical decision | New ADR in `decisions/` + a line in `INDEX.md` |
+| Month end | `scripts/share.sh` then `python3 overlay/.ai/scripts/flow.py archive` (moves finished tasks out of `progress.md`, see `--dry-run` first), share again; fill actual MD; move stable lines from `memory/facts.md` into `knowledge/` or `rules.md`; `python3 overlay/.ai/scripts/know.py status` (ADRs proposed too long, old verifications); trim `status/<name>.md`; `.ai/scripts/gen-codebase-map.sh <dir> 3` (from the code repo root) |
+| After a technical decision | `python3 overlay/.ai/scripts/know.py new adr "<title>"` → fill it → `know.py check` (indexed automatically) |
 | When Claude Code changes features | Revisit ADR-0001 (copy vs link for agents / skills) |
 | Quarterly | Review `context/01-org/*`, `governance/*` |
 

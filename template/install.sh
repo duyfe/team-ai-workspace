@@ -31,9 +31,29 @@ for p in .ai CLAUDE.md AGENTS.md .claude; do
   git -C "$REPO" check-ignore -q "$p" || echo "WARNING: $p is not gitignored in $REPO — add it to .git/info/exclude (SETUP.md step 2)"
 done
 
+is_windows() { case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) return 0 ;; *) return 1 ;; esac; }
+# Git Bash: make real links or fail loudly — never the silent copies MSYS makes by default
+if is_windows; then export MSYS=winsymlinks:nativestrict; fi
+
+# Link target → dest; prints the kind made. Symlink first; without symlink rights (Windows without
+# Developer Mode) a directory becomes a junction and a file a hard link (no admin needed for either).
+# AIW_LINK_MODE=hard forces the fallback (filesystems without symlinks, tests).
+make_link() {
+  local target="$1" dest="$2"
+  if [[ "${AIW_LINK_MODE:-}" != "hard" ]] && ln -s "$target" "$dest" 2>/dev/null; then echo "symlink"; return 0; fi
+  if [[ -d "$target" ]]; then
+    if is_windows && cmd //c mklink //J "$(cygpath -w "$dest")" "$(cygpath -w "$target")" >/dev/null 2>&1; then echo "junction"; return 0; fi
+    ln -s "$target" "$dest" 2>/dev/null && { echo "symlink"; return 0; }
+  elif ln "$target" "$dest" 2>/dev/null; then
+    echo "hard link — rerun install.sh if an editor replaces the file (doctor.sh tells)"; return 0
+  fi
+  return 1
+}
+
 link() {
-  local rel="$1" target="$WS/overlay/$1" dest="$REPO/$1"
-  if [[ -L "$dest" && "$(readlink "$dest")" == "$target" ]]; then echo "  ok      $rel (already linked)"; return; fi
+  local rel="$1" target="$WS/overlay/$1" dest="$REPO/$1" kind=""
+  # -ef: same file / folder through a symlink, junction or hard link
+  if [[ -e "$dest" && "$dest" -ef "$target" ]]; then echo "  ok      $rel (already linked)"; return; fi
   if [[ -e "$dest" || -L "$dest" ]]; then
     if [[ -d "$dest" && ! -L "$dest" ]]; then
       echo "  backup  $rel — differences vs workspace:"
@@ -46,8 +66,9 @@ link() {
     run mkdir -p "$BACKUP/$(dirname "$rel")"
     run mv "$dest" "$BACKUP/$rel"
   fi
-  run ln -s "$target" "$dest"
-  echo "  linked  $rel → $target"
+  if (( DRY )); then echo "  [dry-run] link $dest → $target"; return; fi
+  kind="$(make_link "$target" "$dest")" || { echo "  FAIL    could not link $rel → $target (Windows: enable Developer Mode, or check permissions)" >&2; exit 1; }
+  echo "  linked  $rel → $target ($kind)"
 }
 
 echo "Installing $WS → $REPO"

@@ -6,6 +6,11 @@
 # AI-generated snapshot, rebuilt per machine by /{{PREFIX}}-status update (avoids merge conflicts between devs)
 /overlay/.ai/PROJECT-STATUS.md
 /overlay/.ai/PROJECT-STATUS-SUMMARY.md
+# Knowledge index, rebuilt per machine by know.py index (share.sh runs it after each pull)
+/overlay/.ai/index/
+# Original imported documents stay on each machine; _imports/_sources.md records where to download them
+/overlay/.ai/knowledge/_imports/raw/
+/overlay/.ai/knowledge/_imports/converted/
 # Heavy run output (screenshots, raw logs); summaries in runs/<name>/*.md are committed
 /overlay/.ai/tasks/*/runs/*/qa/
 /overlay/.ai/reports/**/raw/
@@ -17,3 +22,5 @@
 !.env.example
 !.env.sample
 !.env.template
+# hub sync: new template version of a file you customized — merge by hand, then delete
+*.aiw-new

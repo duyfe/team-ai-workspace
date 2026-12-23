@@ -2,7 +2,7 @@
 
 > For each step: what the AI does, what people do, who is finally accountable (A). Adjust the tables to the project's real process.
 
-## Features (the 8-stage lifecycle — detail: `lifecycle.md`)
+## Features (the 8-stage lifecycle — detail: `lifecycle.md`; `lite` merges 01+02, 04+05, 06+07; bugs / chores / migration tasks are not features, §6)
 | Stage | AI does | People do | A | Gate |
 |---|---|---|---|---|
 | 00 Requirement | Records the request verbatim, lists gaps, drafts questions for the client | Get the original, send questions, confirm with the client | CTL / PM | gate (optional) |
