@@ -94,6 +94,19 @@ details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:6
 <tr><td>Cổng duyệt</td><td>Điểm dừng để kiểm tra trước khi sang bước sau. Cổng cứng phải có người duyệt, AI không được tự duyệt.</td></tr>
 <tr><td>Skill</td><td>Lệnh gõ trong trợ lý AI, ví dụ <code>/pj-status</code>. Có công cụ dùng <code>$</code> thay cho <code>/</code>.</td></tr>
 </tbody></table>
+<h3 id="baitoan">aiw giải quyết những bài toán nào?</h3>
+<table class="stack">
+<thead><tr><th>Bài toán</th><th>aiw làm gì</th><th>Giới hạn</th></tr></thead>
+<tbody>
+<tr><td>AI báo “xong” khi chưa có bằng chứng</td><td>Tính năng đi qua 8 bước có cổng duyệt. Thiếu bằng chứng thì script không cho qua</td><td>Bằng chứng tốt hay không vẫn do người đánh giá</td></tr>
+<tr><td>Không rõ ai đã duyệt</td><td>Kế hoạch, Review và Phát hành cần tên một người có trong <code>TEAM.md</code></td><td>Không chứng minh được ai thật sự gõ tên đó</td></tr>
+<tr><td>Khó biết việc đang tới đâu, chờ ai</td><td>Bước hiện tại, người phụ trách, task và việc chờ duyệt đều là file trong git. <code>bin/aiw status</code> cho xem mọi dự án</td><td>Chỉ mới bằng lần cập nhật và chia sẻ gần nhất của mọi người</td></tr>
+<tr><td>Hiểu biết mất theo phiên chat</td><td>Quyết định, tài liệu hệ thống và bài học được lưu trong git, có script kiểm tra. Phiên AI sau đọc lại được</td><td>Cần người xác nhận và giữ tài liệu không bị cũ</td></tr>
+<tr><td>Lẫn dữ liệu giữa các khách hàng</td><td>Mỗi dự án một repo và quyền truy cập riêng. aiw không chép dữ liệu dự án này sang dự án khác</td><td>Quyền truy cập đặt ở nơi lưu repo (ví dụ GitHub), không phải trong aiw</td></tr>
+<tr><td>Yêu cầu bị sót giữa chừng</td><td>Mỗi tiêu chí nghiệm thu phải có task, kết quả kiểm thử và vị trí trong code</td><td>Chỉ áp dụng cho tính năng, không áp dụng cho task thường</td></tr>
+<tr><td>Quy trình quá nặng cho việc nhỏ</td><td>Có ba cỡ: task thường, <code>lite</code> và <code>full</code>. Sửa lỗi chỉ cần một dòng task và một PR</td><td>Vẫn nhiều bước hơn so với chỉ dùng AI và một file quy tắc</td></tr>
+<tr><td>Mỗi dự án làm việc với AI một kiểu</td><td>Mọi dự án dùng chung một khuôn, cập nhật bằng <code>bin/aiw sync</code></td><td>File bạn đã tự sửa thì phải gộp tay</td></tr>
+</tbody></table>
 <h3>Bạn là ai?</h3>
 <div class="three">
 <div><h4>Trưởng nhóm, nhóm chưa có aiw</h4><p>Tạo repo nhóm rồi thêm dự án. <a href="#lead">Phần A</a>, <a href="#project">phần C</a></p></div>
@@ -345,6 +358,7 @@ verification:
 </tbody></table>
 <h3>Lỗi thường gặp</h3>
 <details><summary>AI không biết tôi là ai</summary><p>Thêm kết quả của <code>git config user.name</code> vào cột “Git username” trong <code>.ai/TEAM.md</code>, rồi mở phiên mới.</p></details>
+<details><summary>flow: no members found in TEAM.md</summary><p>Script tìm tên thành viên dưới tiêu đề <code>## 2. Members &amp; roles</code> của <code>.ai/TEAM.md</code>. Nếu dịch tiêu đề, hãy giữ nguyên cụm này và ghi bản dịch phía sau: <code>## 2. Members &amp; roles (Thành viên &amp; vai trò)</code>. Tên phải nằm ở cột đầu tiên của bảng.</p></details>
 <details><summary>Không thấy lệnh /pj-status</summary><p>Kiểm tra bạn đang mở đúng repo code đã cài hoặc workspace. Nếu đúng, chạy lại bước cài ở <a href="#link">phần D</a> và mở phiên mới.</p></details>
 <details><summary>no project 'shop'</summary><p>Máy bạn chưa có dự án này. Chạy <code>bin/aiw add --all</code>.</p></details>
 <details><summary>cannot reach …</summary><p>Địa chỉ repo sai hoặc bạn chưa có quyền. Thử <code>git ls-remote</code> với địa chỉ đó.</p></details>
