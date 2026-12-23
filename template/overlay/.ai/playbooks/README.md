@@ -13,6 +13,8 @@ Playbook = a proven way of doing one kind of work. Prefer an existing **command 
 | `release-notes.md` | Write release notes from a list of PRs | prompt | CTL | |
 
 ## Shared agents (`.claude/agents/`)
+Claude Code starts them by name. Other tools: start a sub-agent or a new session with the file as its instructions.
+
 | Agent | What it does | Writes code? |
 |---|---|---|
 | `code-reviewer` | Reviews a diff against `.ai/rules.md`, conventions, DoD, the feature's SPEC / CONTRACT | No |

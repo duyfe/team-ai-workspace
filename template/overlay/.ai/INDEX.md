@@ -70,7 +70,7 @@
 | `.ai/templates/*` | PR, bug, handoff templates; `feature/` = lifecycle documents | Creating a new document |
 | `.ai/governance/*` | AI usage policy, review checklist for AI code | Reviewing AI code, handling data |
 | `.ai/retros/metrics.md` | Actual MD, quality metrics | Month end, retro |
-| `.claude/agents/*`, `.claude/skills/*` | Shared agents (`code-reviewer`, `security-reviewer`, `evidence-checker`) and skills (`/{{PREFIX}}-status`, `/{{PREFIX}}-report`, `/{{PREFIX}}-flow` + one per stage) | Which agent does what |
+| `.claude/agents/*`, `.claude/skills/*` (= `.agents/skills/*`) | Shared agents (`code-reviewer`, `security-reviewer`, `evidence-checker`) and skills (`/{{PREFIX}}-status`, `/{{PREFIX}}-report`, `/{{PREFIX}}-flow` + one per stage) | Which agent does what |
 
 ## Search by tag
 ```bash

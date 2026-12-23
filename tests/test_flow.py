@@ -679,6 +679,11 @@ class SkillFrontmatterTest(unittest.TestCase):
                 hint = fields.get("argument-hint", "")
                 if hint:
                     self.assertTrue(hint[0] in "'\"" or hint[0] not in "[{", "quote argument-hint starting with [ or {")
+                if f.name == "SKILL.md":   # Agent Skills standard: other tools reject or ignore anything else
+                    name = fields["name"].replace("{{PREFIX}}", "pj")
+                    self.assertRegex(name, r"^[a-z0-9]+(-[a-z0-9]+)*$")
+                    self.assertEqual(name, f.parent.name.replace("__PREFIX__", "pj"), "name must match the folder")
+                    self.assertNotIn("$ARGUMENTS", f.read_text(encoding="utf-8"), "only Claude Code replaces it")
 
 
 if __name__ == "__main__":

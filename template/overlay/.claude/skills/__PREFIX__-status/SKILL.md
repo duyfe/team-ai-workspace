@@ -4,7 +4,7 @@ description: For {{PROJECT}} project status from the AI workspace — task / per
 argument-hint: '[update | report | note <TASK> <text> | question]'
 ---
 
-# /{{PREFIX}}-status $ARGUMENTS
+# /{{PREFIX}}-status
 
 The AI workspace stores the project's information and status so anyone can ask the AI instead of reading files. You keep `PROJECT-STATUS.md` correct and answer from it. Answer in the language the user writes in.
 
@@ -17,7 +17,7 @@ The AI workspace stores the project's information and status so anyone can ask t
 - `PY` = `python3` (macOS / Linux) or `py -3` (Windows) — for `$AI/scripts/flow.py`.
 - `T=$AI/tasks/{{TRACK}}` (the main track). Other folders under `$AI/tasks/` are extra tracks: include them only when asked or when they have 🟡 rows.
 - `PROJECT-STATUS.md` is a per-machine snapshot (gitignored, so teammates never conflict on it). Missing → run **update** first (create it with the layout in §3), then answer.
-- `PROJECT-STATUS-SUMMARY.md` (also gitignored) is the short version loaded into every session by `CLAUDE.md`. It is written only by **update** (§3) and is never enough to answer from: always read the full `PROJECT-STATUS.md`.
+- `PROJECT-STATUS-SUMMARY.md` (also gitignored) is the short version meant for every session (`CLAUDE.md` loads it; other tools read it when asked about status). It is written only by **update** (§3) and is never enough to answer from: always read the full `PROJECT-STATUS.md`.
 - Workspace is a git repo with a remote and the question is about current status → run `$WS/scripts/share.sh` first so teammates' latest logs are included; if it fails, say the answer may be behind.
 
 Sources, in order of authority (they win over `PROJECT-STATUS.md` when they disagree):
@@ -144,7 +144,7 @@ A task with no commit and no note for 5+ working days while 🟡 → flag it "no
 
 For the CTL / PM, add a draft in the client's language below the report when asked; mark it "draft — review before sending".
 
-**Save.** `PROJECT-STATUS.md` is per machine and never reaches the remote, so the weekly report is the status people read without Claude Code. After showing it, write the report (not the translated draft) to `$AI/reports/weekly/<YYYY>-W<ww>.md` — ISO week of the reported week (`date +%G-W%V`; Monday–Thursday → the previous week, it is a report of a finished week; Friday or later → the current week). Run `$WS/scripts/share.sh` first so you do not overwrite a teammate's newer copy; the file exists → replace it (one file per week, latest wins). File layout:
+**Save.** `PROJECT-STATUS.md` is per machine and never reaches the remote, so the weekly report is the status people read without an AI tool. After showing it, write the report (not the translated draft) to `$AI/reports/weekly/<YYYY>-W<ww>.md` — ISO week of the reported week (`date +%G-W%V`; Monday–Thursday → the previous week, it is a report of a finished week; Friday or later → the current week). Run `$WS/scripts/share.sh` first so you do not overwrite a teammate's newer copy; the file exists → replace it (one file per week, latest wins). File layout:
 
 ```
 ---

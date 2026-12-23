@@ -1,7 +1,7 @@
 # 02 — Dev guide
 
 > Prerequisite: installed per [SETUP](../SETUP.md), `doctor.sh` reports `0 fail`.
-> Every `/...` command is typed in Claude Code opened in `{{CODE_REPO}}`.
+> Every `/...` command is typed in your AI tool opened in `{{CODE_REPO}}`. Some tools use `$` instead of `/`, or plain words: [09](09-ai-tools.md).
 
 ## A working day
 

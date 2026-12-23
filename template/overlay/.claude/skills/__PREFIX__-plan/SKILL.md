@@ -4,9 +4,9 @@ description: Stage 02 PLAN (hard gate) — FE/BE/QA readiness check, CONTRACT.md
 argument-hint: 'F<NNN>'
 ---
 
-# /{{PREFIX}}-plan $ARGUMENTS — 02 PLAN (HARD gate)
+# /{{PREFIX}}-plan — 02 PLAN (HARD gate)
 
-**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `PY` = `python3` (macOS / Linux) or `py -3` (Windows) · `FLOW="$PY $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
+**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `PY` = `python3` (macOS / Linux) or `py -3` (Windows) · `FLOW="$PY $AI/scripts/flow.py"` · `WS` = workspace root (`realpath $AI/../..`) · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
 **Rules:** gate checks are enforced by `$FLOW check`; open `$AI/workflows/lifecycle.md` only at the section cited below, never the whole file. Answer in the user's language.
 
 > **Size `lite`** (`STATE.md` `size: lite`, `lifecycle.md` §6): there is no separate Plan stage — these steps run inside `/{{PREFIX}}-define`.

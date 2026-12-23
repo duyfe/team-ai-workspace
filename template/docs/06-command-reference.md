@@ -2,7 +2,9 @@
 
 `<ws>` = the `{{WS_NAME}}` folder, `<repo>` = the `{{CODE_REPO}}` folder (default `<ws>/../{{CODE_REPO}}`).
 
-## Commands in Claude Code
+## Commands in your AI tool
+
+Written with `/` as in Claude Code; other tools: [09](09-ai-tools.md).
 
 | Command | Open in | What it does |
 |---|---|---|

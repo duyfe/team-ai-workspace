@@ -27,15 +27,15 @@ Scores out of 10, by kind of tool:
 | Request → task → test trace | **8** | 8 | 9 | 5 | 2 | Every acceptance criterion needs a task, a test result and a code location |
 | Fit for small work | **7** | 7 | 8 | 8 | 9 | Three sizes; a bug fix skips the 8 stages |
 | Quick to set up | **6** | 7 | 6 | 9 | 10 | Only git and Python for the core, but a team repo and a workspace come first |
-| Choice of AI assistants | **5** | 9 | 9 | 9 | 9 | Skills and agents are written for Claude Code; others can read `AGENTS.md` and run the scripts |
+| Choice of AI assistants | **7** | 9 | 9 | 9 | 9 | Instructions and skills use the shared formats (`AGENTS.md`, `.agents/skills`); built first for Claude Code, a full feature has not been run in the others yet |
 | Maturity and community | **3** | 9 | 9 | 9 | 9 | New, no public track record yet, Windows not yet tested end to end |
 | **Team control (first 6)** | **8.7** | 6.3 | 7.3 | 5.3 | 2.3 | What aiw is built for |
-| **Ease and adoption (last 4)** | **5.3** | 8.0 | 8.0 | 8.8 | 9.3 | Where the others are ahead |
-| **Overall** | **7.3** | 7.0 | 7.6 | 6.7 | 5.1 | Plain average, no weighting |
+| **Ease and adoption (last 4)** | **5.8** | 8.0 | 8.0 | 8.8 | 9.3 | Where the others are ahead |
+| **Overall** | **7.5** | 7.0 | 7.6 | 6.7 | 5.1 | Plain average, no weighting |
 
 **How to read this.** These are the aiw authors' own scores, so expect some bias. They compare what each kind of tool offers, based on aiw's code and tests and the public docs of five widely used tools (December 2026); individual tools differ. 9–10 = built in and checked by a script, or no real limits; 7–8 = built in, with limits; 5–6 = partial; 3–4 = mostly up to you; 1–2 = not offered. **Nobody has measured** whether aiw makes a team faster or its code better than these alternatives do.
 
-**Choose aiw when** several people, or several client projects, share AI-assisted work and someone must approve it. **Choose something else when** you work alone on one repo (a skill pack is quicker to start), or your team uses several AI assistants.
+**Choose aiw when** several people, or several client projects, share AI-assisted work and someone must approve it. **Choose something else when** you work alone on one repo (a skill pack is quicker to start), or you want something with a large community behind it.
 
 ## Use it
 
@@ -73,7 +73,7 @@ aiw shop flow board · aiw shop flow next F012                   # feature lifec
 | `aiw sync` · `aiw upgrade` | Template updates into every project · tool updates from the upstream template |
 | `aiw doctor` · `aiw leaks` | Health check · scan before committing to the template |
 
-In Claude Code (opened in the aiw folder): `/aiw-status`, `/aiw-add`, `/aiw-sync`, `/aiw-knowledge`. Inside a project's code repo: the project's own `/pj-…` skills.
+In Claude Code (opened in the aiw folder): `/aiw-status`, `/aiw-add`, `/aiw-sync`, `/aiw-knowledge`. Inside a project's code repo: the project's own `/pj-…` skills. Codex, Cursor, Copilot and others work too: [template/docs/09-ai-tools.md](template/docs/09-ai-tools.md).
 
 ### macOS, Linux and Windows — same commands
 
@@ -109,7 +109,7 @@ flowchart TB
     SCR["scripts/ install · share · doctor · sync"]
   end
   subgraph CODE["&lt;code repo&gt; (the product)"]
-    LINK[".ai/ · CLAUDE.md · AGENTS.md (links)<br/>.claude/ skills + agents (copies)<br/>git hooks post-commit · pre-push"]
+    LINK[".ai/ · CLAUDE.md · AGENTS.md (links)<br/>.claude/ skills + agents, .agents/ skills (copies)<br/>git hooks post-commit · pre-push"]
   end
   UP -- "aiw upgrade" --> HUB
   TPL -- "aiw add (new) · aiw sync (managed files only)" --> WS
@@ -198,8 +198,8 @@ ai-workspace/
 ├── README.md        ← you are here (for whoever sets up a workspace)
 ├── init.sh          ← creates a new workspace from template/
 └── template/        ← complete workspace, still holding {{…}} variables and __PREFIX__ / __TRACK__ names
-    ├── README.md, SETUP.md, CLAUDE.md, install.sh, .gitignore, .gitattributes
-    ├── docs/        ← 01 overview · 02 dev guide · 03 manager guide · 04 status & sync · 05 maintenance · 06 commands · 07 troubleshooting · 08 feature lifecycle
+    ├── README.md, SETUP.md, AGENTS.md, CLAUDE.md, install.sh, .gitignore, .gitattributes
+    ├── docs/        ← 01 overview · 02 dev guide · 03 manager guide · 04 status & sync · 05 maintenance · 06 commands · 07 troubleshooting · 08 feature lifecycle · 09 AI tools
     ├── scripts/     ← sync.sh, share.sh, doctor.sh, merge-table-rows.py, hooks/post-commit, hooks/pre-push
     └── overlay/     ← installed into the code repo: CLAUDE.md, AGENTS.md, .claude/{agents,skills}, .ai/
 ```

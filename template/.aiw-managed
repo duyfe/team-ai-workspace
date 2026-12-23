@@ -1,11 +1,12 @@
 # Files of a child workspace that the hub template owns (globs, relative to the child root).
 # `aiw sync` updates them: untouched files are replaced, customized ones get <file>.aiw-new.
 # Everything else is seed data, created once by `aiw new` and never touched again
-# (TEAM.md, AGENTS.md, rules.md, context/, tasks/, features/, memory/, status/, reports/, and knowledge/ except
+# (TEAM.md, overlay/AGENTS.md, rules.md, context/, tasks/, features/, memory/, status/, reports/, and knowledge/ except
 # its README.md + vocabulary.yaml: _meta.yaml, vocabulary.local.yaml, documents, ADRs…).
 install.sh
 SETUP.md
 CLAUDE.md
+AGENTS.md
 .gitattributes
 .gitignore
 scripts/*

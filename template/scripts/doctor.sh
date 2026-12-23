@@ -53,7 +53,7 @@ else
 fi
 
 # Still ignored in the code repo
-for p in .ai CLAUDE.md AGENTS.md .claude; do
+for p in .ai CLAUDE.md AGENTS.md .claude .agents; do
   git -C "$REPO" check-ignore -q "$p" || note "$p is not ignored in {{CODE_REPO}} — would show in git status (add to .git/info/exclude)"
 done
 
@@ -74,7 +74,8 @@ else
   elif printf '%s\n' "$kout" | grep -q '^WARN'; then note "knowledge: ${ksum} — see: python3 overlay/.ai/scripts/know.py check"
   else ok "knowledge: ${ksum}"; fi
 fi
-if command -v claude >/dev/null 2>&1; then ok "claude $(claude --version 2>/dev/null | head -1)"; else note "claude CLI not on PATH (fine if you use the desktop app)"; fi
+if [[ -f "$REPO/.claude/.ai-workspace-manifest-agents" ]]; then ok "skills also in .agents/skills (AI tools other than Claude Code)"
+else note "skills only in .claude/skills — other AI tools may not list them (docs/09-ai-tools.md)"; fi
 
 # >>> project-specific checks (edit for your project, e.g. runtime version, test tools)
 # node_v="$(cd "$REPO" && node -v 2>/dev/null)"

@@ -4,11 +4,11 @@ description: Stage 06 SHIP (hard gate) — verify all gates, CHANGELOG entry, re
 argument-hint: 'F<NNN> [F<NNN> …]'
 ---
 
-# /{{PREFIX}}-ship $ARGUMENTS — 06 SHIP (HARD gate)
+# /{{PREFIX}}-ship — 06 SHIP (HARD gate)
 
 Several features in one release → do steps 1–3 per feature, one CHANGELOG entry.
 
-**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `PY` = `python3` (macOS / Linux) or `py -3` (Windows) · `FLOW="$PY $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
+**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `PY` = `python3` (macOS / Linux) or `py -3` (Windows) · `FLOW="$PY $AI/scripts/flow.py"` · `WS` = workspace root (`realpath $AI/../..`) · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
 **Rules:** gate checks are enforced by `$FLOW check`; open `$AI/workflows/lifecycle.md` only at the section cited below, never the whole file. Answer in the user's language.
 
 ## Steps

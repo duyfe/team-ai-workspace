@@ -13,8 +13,8 @@ This repo holds everything the team (people + Claude Code / other AI tools) need
 ```
 {{WS_NAME}}/
 ├── README.md               ← you are here
-├── CLAUDE.md               ← used when this folder is opened directly (manager asks /{{PREFIX}}-status, no code repo needed)
-├── .claude/skills/{{PREFIX}}-status/  ← copy for sessions opened here (kept current by sync.sh)
+├── AGENTS.md, CLAUDE.md    ← used when this folder is opened directly (manager asks /{{PREFIX}}-status, no code repo needed)
+├── .claude/skills/, .agents/skills/  ← copies for sessions opened here (kept current by sync.sh)
 ├── install.sh              ← installs into a {{CODE_REPO}} checkout
 ├── SETUP.md                ← setup guide for new members
 ├── docs/                   ← detailed guides by role (01–08)

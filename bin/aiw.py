@@ -195,9 +195,10 @@ def refresh_root_skills(root: Path, prefix: str) -> None:
     for s in ROOT_SKILLS:
         src = root / "overlay" / ".claude" / "skills" / f"{prefix}-{s}"
         if src.is_dir():
-            dst = root / ".claude" / "skills" / src.name
-            shutil.rmtree(dst, ignore_errors=True)
-            shutil.copytree(src, dst)
+            for tool_dir in (".claude", ".agents"):   # Claude Code · the shared location other AI tools read
+                dst = root / tool_dir / "skills" / src.name
+                shutil.rmtree(dst, ignore_errors=True)
+                shutil.copytree(src, dst)
 
 
 def config_values(cfg: dict) -> dict:
@@ -984,6 +985,8 @@ def cmd_kb(a) -> None:
         if not kb:
             die("no KB in the hub")
         print(mcp_add_cmd(kb))
+        print(f"other AI tools: register a stdio MCP server named kb-graph\n  command: {venv_python(kb)}\n  args:    "
+              f"{kb / 'kb-mcp' / 'server.py'} --config {kb / 'kb-mcp' / 'kb-mcp.config.yaml'}")
         print(f"(other clients: {kb}/kb-mcp/clients.md)")
     elif a.kb_cmd == "status":
         kb = kb_root()

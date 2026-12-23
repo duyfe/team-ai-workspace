@@ -4,9 +4,9 @@ description: Stage 01 DEFINE — turn a confirmed request into SPEC.md — scope
 argument-hint: '[F<NNN> | "<title>" for an internal feature]'
 ---
 
-# /{{PREFIX}}-define $ARGUMENTS — 01 DEFINE (gate)
+# /{{PREFIX}}-define — 01 DEFINE (gate)
 
-**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `PY` = `python3` (macOS / Linux) or `py -3` (Windows) · `FLOW="$PY $AI/scripts/flow.py"` · `WS` = workspace root · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
+**Setup:** `AI=.ai` (code repo; in a worktree the main checkout's `.ai`) or `overlay/.ai` (workspace) · `PY` = `python3` (macOS / Linux) or `py -3` (Windows) · `FLOW="$PY $AI/scripts/flow.py"` · `WS` = workspace root (`realpath $AI/../..`) · asker = `git config user.name` → `$AI/TEAM.md` §2 (unknown → ask before recording a gate) · `$WS/scripts/share.sh --quiet` before writing feature state.
 **Rules:** gate checks are enforced by `$FLOW check`; open `$AI/workflows/lifecycle.md` only at the section cited below, never the whole file. Answer in the user's language.
 
 **Size first** (`lifecycle.md` §6): not a feature at all (bug, chore, migration task, ≤ 0.5 MD, no new behaviour) → stop, it is a normal task in `progress.md`. Otherwise propose `lite` (≤ ~3 MD, low risk, one person, no new FE/BE interface) or `full`, let the user confirm, and set it with `$FLOW size F<NNN> <lite|full> --by <asker> --note …` when it differs. In doubt → `full`.

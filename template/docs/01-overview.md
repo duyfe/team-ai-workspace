@@ -38,7 +38,7 @@ flowchart LR
 ```
 
 - **Link (symlink):** editing `.ai/` in the code repo edits the workspace file directly.
-- **Copy:** agents and skills are copied (loading symlinked agents/skills folders is not documented by Claude Code — ADR-0001). After editing, run `sync.sh`.
+- **Copy:** agents and skills are copied, skills also to `.agents/skills/` for other AI tools ([09](09-ai-tools.md)) (loading symlinked agents/skills folders is not documented by Claude Code — ADR-0001). After editing, run `sync.sh`.
 - In `{{CODE_REPO}}` all these paths are ignored → nothing leaks into the code.
 
 ## Main components

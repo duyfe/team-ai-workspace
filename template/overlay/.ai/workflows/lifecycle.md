@@ -20,7 +20,7 @@ status: active
 | 02 | PLAN | **hard gate** | Check the spec is clear enough for FE, BE and QA; agree the contract; split into ordered tasks | `CONTRACT.md` · `PLAN.md` + task rows in `progress.md` | `/{{PREFIX}}-plan` | Tech Lead |
 | 03 | BUILD | gate | AI implements the approved plan task by task; every change states its source (task + AC) | build status = the feature's task rows in `progress.md` + `log/<TASK>.md` | `/{{PREFIX}}-build` | Dev |
 | 04 | TEST | gate | Every AC has a matching test with a real result — no AC left out | `TEST-REPORT.md` | `/{{PREFIX}}-test` | QA / Dev |
-| 05 | REVIEW | **hard gate** | Check against the spec, adversarial review, security check (Opus `security-reviewer` only when risk / sensitive area — skill §3); every finding has a clear verdict | `REVIEW-REPORT.md` | `/{{PREFIX}}-review` | Reviewer (not the author) |
+| 05 | REVIEW | **hard gate** | Check against the spec, adversarial review, security check (`security-reviewer`, strongest model, only when risk / sensitive area — skill §3); every finding has a clear verdict | `REVIEW-REPORT.md` | `/{{PREFIX}}-review` | Reviewer (not the author) |
 | 06 | SHIP | **hard gate** | Verify every gate passed, summarise the change. **A person decides the release** | entry in `.ai/CHANGELOG.md` | `/{{PREFIX}}-ship` | CTL / PM |
 | 07 | LEARN | gate | Retro is mandatory. Business and system lessons go back into project knowledge | `RETRO.md` + updates to `knowledge/` (documents, ADRs), `memory/facts.md`, `rules.md` | `/{{PREFIX}}-learn` | Feature owner |
 
