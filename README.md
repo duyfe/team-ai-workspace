@@ -6,12 +6,20 @@ One tool for a team's AI work: **project workspaces** (one per real project, eac
 
 AI writes code quickly. A team still has to know what was agreed, who approved it, whether it was really tested, and what was learned. aiw keeps those answers in git, next to the work.
 
-- **The AI cannot call its own work done.** A script checks each stage, refuses a PASS without evidence, and leaves Plan, Review and Ship to a named person.
-- **Anyone can see where work stands.** Stage, owner, tasks and waiting approvals are plain files; one command shows every project.
-- **Projects stay separate.** Each has its own repo and access rights, and aiw never copies one project's data into another.
-- **Knowledge outlives the chat.** Decisions, system docs and lessons are checked, and the next session reads them.
-- **Process matches the size of the work.** A bug fix is one task row and a PR; only larger features go through all 8 stages.
-- **Little to depend on.** The CLI and the lifecycle need git and Python, with no server and no extra packages (the knowledge graph installs a few).
+### Problems it solves
+
+| Problem | What aiw does | Limit |
+|---|---|---|
+| The AI says "done" without proof | 8 stages with gates: `flow.py` checks each stage and refuses a PASS without evidence | People still judge whether the evidence is good |
+| Nobody knows who approved what | Plan, Review and Ship need a person listed in `TEAM.md` | It cannot prove who typed the name |
+| Hard to see where work stands and who it waits for | Stage, owner, tasks and waiting approvals are plain files in git; `aiw status` shows every project | Only as current as what people update and share |
+| Knowledge is lost with the chat | Decisions, system docs and lessons are kept in git, checked by `know.py` and read by the next session; a code graph for lookups | Someone has to verify the docs and keep them fresh |
+| Client projects get mixed up | One repo and its own access rights per project; aiw never copies one project's data into another | Access rights are set on the git host, not by aiw |
+| Requirements get dropped on the way | Every acceptance criterion needs a task, a test result and a code location | Only for work that goes through the stages, not for single tasks |
+| Process too heavy for small work | Three sizes: a bug fix is one task row and a PR, `lite` merges gates, `full` goes through all 8 stages | Still more steps than an assistant with a rules file |
+| Every project works with AI in its own way | One template for all projects, updated with `aiw sync` | Customized files are merged by hand |
+
+**Little to depend on:** the CLI and the lifecycle need git and Python, with no server and no extra packages (the knowledge graph installs a few).
 
 ### How it compares
 

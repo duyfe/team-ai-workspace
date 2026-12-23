@@ -26,6 +26,7 @@ Always start with:
 | `/{{PREFIX}}-status` is missing | `sync.sh <repo>`, then open a new session. Not Claude Code: `.agents` must be ignored first — [09](09-ai-tools.md) |
 | `/{{PREFIX}}-status` says "workspace not installed" | Wrong folder — open `{{CODE_REPO}}` (installed) or `{{WS_NAME}}` |
 | `/{{PREFIX}}-status` says data is stale | `/{{PREFIX}}-status update`; with a remote, check that `share.sh` works |
+| `flow: no members found in TEAM.md` | The scripts read the names from the heading `## 2. Members & roles`: keep those words when translating (`## 2. Members & roles (…)`), names in the first column |
 | The AI does not recognise you | Add this machine's `git config user.name` to the "Git username" column in `TEAM.md` |
 
 ## Task logs & sharing

@@ -490,14 +490,11 @@ def section(text: str, title: str) -> str:
 
 
 def team_names() -> set[str]:
-    """Names in the first column of TEAM.md §2 'Members & roles'."""
-    names = set()
-    for line in section(read(TEAM), "Members").splitlines():
-        if line.lstrip().startswith("|"):
-            c = line.strip().strip("|").split("|")[0].strip()
-            if c and c != "Name" and not re.fullmatch(r":?-+:?", c):
-                names.add(c)
-    return names
+    """Names in the first column of TEAM.md §2 'Members & roles' (the header row, in any language, is not a name)."""
+    first = [line.strip().strip("|").split("|")[0].strip()
+             for line in section(read(TEAM), "Members").splitlines() if line.lstrip().startswith("|")]
+    sep = [bool(re.fullmatch(r":?-+:?", c)) for c in first] + [False]
+    return {c for i, c in enumerate(first) if c and not sep[i] and not sep[i + 1]}
 
 
 def to_date(v) -> dt.date | None:

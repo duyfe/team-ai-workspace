@@ -333,6 +333,16 @@ class KnowTest(unittest.TestCase):
         self.assertIn("ADRs use status", r.stderr)
         self.know("verify", "TEAM.md", "--by", "An", "--status", "verified", code=1)
 
+    def test_verify_member_list_unreadable_or_translated(self):
+        team, doc = self.ai / "TEAM.md", "knowledge/web/architecture.md"
+        original = team.read_text(encoding="utf-8")
+        team.write_text(original.replace("| Name  |", "| Tên   |"), encoding="utf-8")
+        r = self.know("verify", doc, "--by", "Tên", "--status", "verified", code=1)     # the header is not a person
+        self.assertIn("'Tên' is not a member in TEAM.md", r.stderr)
+        self.know("verify", doc, "--by", "An", "--status", "verified")
+        team.write_text(original.replace("## 2. Members", "## 2. Thành viên"), encoding="utf-8")
+        self.know("verify", doc, "--by", "An", "--status", "verified", code=1)
+
     def test_verify_adds_a_missing_block(self):
         self.write("web/api.md", f"---\ntitle: API\ncomponent: web\nscope: api\nsummary: API.\nupdated: {TODAY}\n---\n# API\n")
         self.know("verify", "web/api.md", "--by", "Binh", "--status", "stale")

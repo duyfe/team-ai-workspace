@@ -130,9 +130,10 @@ def table_rows(text: str, first_col: str) -> list[list[str]]:
 
 
 def team_names() -> set[str]:
-    """Names in the first column of TEAM.md §2 'Members & roles'."""
-    rows = table_rows(section(read(TEAM), "Members"), r"[^|]+")
-    return {c[0] for c in rows if c[0] != "Name" and not re.fullmatch(r":?-+:?", c[0])}
+    """Names in the first column of TEAM.md §2 'Members & roles' (the header row, in any language, is not a name)."""
+    first = [c[0] for c in table_rows(section(read(TEAM), "Members"), r"[^|]+")]
+    sep = [bool(re.fullmatch(r":?-+:?", c)) for c in first] + [False]
+    return {c for i, c in enumerate(first) if not sep[i] and not sep[i + 1]}
 
 
 # ---------- feature model ----------
@@ -461,7 +462,10 @@ def check_person(by: str) -> str:
     if by.upper() == "AI":
         die("--by must be a person from TEAM.md; the AI never approves or waives (lifecycle.md §2)")
     names = team_names()
-    if names and by not in names:
+    if not names:                  # never skip the check: anybody could approve
+        die("no members found in TEAM.md, so nobody can be checked — it needs a heading '## 2. Members & roles' "
+            "(a translation may follow: '## 2. Members & roles (…)') and a table with the names in the first column")
+    if by not in names:
         die(f"'{by}' is not in TEAM.md §2 ({', '.join(sorted(names))})")
     return by
 
