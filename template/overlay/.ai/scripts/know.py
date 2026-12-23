@@ -18,8 +18,8 @@ frontmatter checked against .ai/knowledge/vocabulary.yaml (+ vocabulary.local.ya
                                  record who checked a document against the code — only the verification
                                  block changes. The AI runs it only after that person says so.
 
-Frontmatter uses a YAML subset (block maps, lists, lists of maps, inline [a, b], plain / quoted
-scalars, comments). Anchors, block scalars (| >), flow maps ({}) and tabs are errors, never guessed.
+Frontmatter uses a YAML subset (block maps, lists, lists of maps, inline [a, b] and {k: v}, plain / quoted
+scalars, block scalars | >, comments). Anchors, tags, |2 indicators and tabs are errors, never guessed.
 """
 from __future__ import annotations
 

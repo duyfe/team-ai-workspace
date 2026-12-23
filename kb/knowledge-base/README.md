@@ -2,8 +2,8 @@
 
 Kho tri thức trung tâm cho các dự án tôi quản lý — thiết kế để **coding agent
 (Claude Code) tự truy cập, đọc đúng phần cần, và ghi bổ sung**. Local-first,
-độc lập với remote. Blueprint gốc: `agents-doc/projects-knowledge-base-blueprint.md`
-(repo cha).
+độc lập với remote. Blueprint gốc nằm trong `agents-doc/`
+(chỉ có trên máy người viết, không commit).
 
 ## Cấu trúc
 
@@ -167,15 +167,15 @@ cho 1 phiên: `claude --add-dir <đường dẫn KB>` hoặc lệnh `/add-dir` g
 
 ## Graph layer (2026-09-23)
 
-Lớp graph truy vấn được, sinh tự động (derive-only, 0 token LLM) — spec: `agents-doc/KB_GRAPH_SPEC.md`,
-plan: `agents-doc/plans/KB_GRAPH_IMPLEMENTATION_PLAN.md`.
+Lớp graph truy vấn được, sinh tự động (derive-only, 0 token LLM) — spec và plan nằm trong
+`agents-doc/` (chỉ có trên máy người viết, không commit).
 
 | Thành phần | Lệnh / vị trí |
 |---|---|
 | Knowledge graph + partition theo project | `scripts/build_index.py` → `index/graph/_global.json`, `index/graph/<project>.json`, `index/graph/_build-report.md` |
 | Code graph 1 component | `scripts/build_code_graph.py --repo <path> --project <slug> --component <repo>` → `graph/code/<slug>--<repo>.json` (commit) |
 | Merge + bridge edge (HAS_CODE, RESOLVES_TO, CALLS, PROVISIONS) | chạy trong `build_index.py`, đọc `graph/code/` |
-| MCP server 6 tool (`kb_entity`, `kb_neighbors`, `kb_impact`, `kb_trace`, `kb_find`, `kb_compare`) | `kb-mcp/server.py`; đăng ký client: `kb-mcp/clients.md`; `.mcp.json` ở root repo cho phiên mở tại KB |
+| MCP server 8 tool (`kb_entity`, `kb_neighbors`, `kb_impact`, `kb_trace`, `kb_find`, `kb_compare`, `kb_status`, `kb_sql`) | `kb-mcp/server.py`; đăng ký client: `kb-mcp/clients.md`; `.mcp.json` ở root repo cho phiên mở tại KB |
 | Catalog cross-project (package+version, middleware, host, tf resource type, env var name) | sinh lúc merge vào `index/graph/_global.json` layer `catalog`; hỏi bằng `kb_find` / `kb_compare` với `project="*"` |
 | Test | `.venv/bin/pytest -q tests` |
 

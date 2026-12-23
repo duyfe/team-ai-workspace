@@ -4,6 +4,8 @@ One tool for a team's AI work: **project workspaces** (one per real project, eac
 
 ## Use it
 
+New here? Open **[docs/guide.html](docs/guide.html)** in a browser: what aiw is, install, daily use, structure and data, in Vietnamese.
+
 Step-by-step install: **[docs/install.md](docs/install.md)** (people) · **[docs/install-ai.md](docs/install-ai.md)** (runbook for an AI agent doing it for you). Short version:
 
 ```bash
@@ -99,7 +101,7 @@ Folders:
 ├── template/                          what every project workspace is made from (see template/README.md)
 ├── kb/knowledge-base/                 team knowledge base: engine (scripts, kb-mcp, viewer, tests, templates)
 │     └── projects/ graph/ _imports/   its data — template: never committed · team repo: shared (aiw share)
-├── docs/                              install guides (people · AI), design notes
+├── docs/                              guide.html (start here, Vietnamese), install guides (people · AI), design notes
 ├── .claude/skills/aiw-*               skills for sessions opened here
 ├── workspaces/<project>/              project workspaces, each its own git repo + remote (never committed here)
 │     ├── scripts/ install.sh SETUP.md docs/

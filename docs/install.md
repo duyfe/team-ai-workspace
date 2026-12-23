@@ -4,7 +4,7 @@
 > Time: team setup ~20 min · a teammate's machine ~10 min · one project ~15 min.
 > Letting an AI agent do it: hand it [install-ai.md](install-ai.md). It follows the same steps and stops where a person must decide.
 
-Structure, layers and what is committed where: [README § Structure](../README.md#structure).
+New to aiw: read [guide.html](guide.html) first (Vietnamese, open it in a browser). Structure, layers and what is committed where: [README § Structure](../README.md#structure).
 
 ## 0. Which path are you on?
 

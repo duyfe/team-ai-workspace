@@ -1,4 +1,4 @@
-# KB — Knowledge Base quản lý dự án + KB Graph (engine trong team-ai-workspace)
+# KB — Knowledge Base quản lý dự án + KB Graph (engine trong repo aiw)
 
 Repo này là knowledge base trung tâm cho các dự án tôi quản lý (docs-as-code trong `knowledge-base/`) cộng một
 lớp **graph truy vấn được** qua MCP server `kb-graph`, để agent (Claude Code, Gemini CLI, Copilot, Codex) trả lời
@@ -21,16 +21,16 @@ Tuỳ chọn:
 
 | Lệnh | Khi nào |
 |---|---|
-| `kb_refresh.py --status` | chỉ xem cái gì cũ, không đổi gì |
-| `kb_refresh.py --all` | ép build lại toàn bộ 35 component (~20 s), dùng sau khi sửa extractor |
-| `kb_refresh.py --install-hooks` | một lần: cài git hook để KB tự build index khi commit và mỗi repo code tự build code graph sau commit/merge — sau đó gần như không cần chạy lệnh trên nữa |
+| `aiw refresh --status` | chỉ xem cái gì cũ, không đổi gì |
+| `aiw refresh --all` | ép build lại toàn bộ component, dùng sau khi sửa extractor |
+| `aiw refresh --install-hooks` | một lần: cài git hook để KB tự build index khi commit và mỗi repo code tự build code graph sau commit/merge — sau đó gần như không cần chạy lệnh trên nữa |
 
-Gợi ý alias: `alias kb-refresh='python3 ~/projects/team-ai-workspace/kb/knowledge-base/scripts/kb_refresh.py'`.
+Chưa có `aiw` trên PATH: chạy `bin/aiw cli` một lần, hoặc gọi `bin/aiw refresh` từ thư mục aiw.
 
 ## Xem graph bằng mắt
 
 ```bash
-python3 ~/projects/team-ai-workspace/kb/knowledge-base/scripts/kb_viewer.py      # mở http://127.0.0.1:8765/viewer/
+aiw viewer      # mở http://127.0.0.1:8765/viewer/
 ```
 
 Viewer local (canvas + d3-force) đọc thẳng `index/graph/*.json`: chọn partition ở dropdown (`_global` = knowledge + catalog
@@ -42,7 +42,7 @@ chip legend để ẩn/hiện type (Shift+nhấn: chỉ hiện type đó), nút 
 ## Cài đặt một lần (máy mới)
 
 ```bash
-cd ~/projects/team-ai-workspace
+cd ~/projects/<team>-aiw
 bin/aiw init                    # thư mục dữ liệu + kb-mcp.config.yaml (kb_root của máy này) + in lệnh venv / MCP
 python3 -m venv kb/knowledge-base/.venv && kb/knowledge-base/.venv/bin/pip install -r kb/knowledge-base/requirements.txt
 bin/aiw refresh --all
@@ -79,11 +79,11 @@ Mọi kết quả có `kb_index_stale` hoặc `code_graph_stale` nghĩa là ch�
 | Đường dẫn | Vai trò |
 |---|---|
 | `knowledge-base/projects/<slug>/` | tri thức chưng cất theo project / component (frontmatter + markdown), ADR trong `decisions/` |
-| `knowledge-base/index/` | index sinh tự động: `projects.yaml`, `decisions.md`, `verification-report.md`, `graph/` (partition JSON + SQLite + `_build-report.md`), `graph-benchmark.md` |
+| `knowledge-base/index/` | index sinh tự động: `projects.yaml`, `decisions.md`, `verification-report.md`, `graph/` (partition JSON + SQLite + `_build-report.md`) |
 | `knowledge-base/graph/code/` | code graph từng component, sinh từ repo local bằng tree-sitter (0 token LLM) |
 | `knowledge-base/kb-mcp/` | MCP server + config + hướng dẫn đăng ký client |
 | `knowledge-base/viewer/` | graph viewer HTML (chạy qua `scripts/kb_viewer.py`) |
-| `knowledge-base/scripts/` | `kb_refresh.py` (lệnh chính), `build_index.py`, `build_code_graph.py`, `build_all_code_graphs.py`, `run_graph_benchmark.py`, export Confluence |
+| `knowledge-base/scripts/` | `kb_refresh.py` (lệnh chính), `build_index.py`, `build_code_graph.py`, `build_all_code_graphs.py`, export Confluence |
 | `knowledge-base/tests/` | `.venv/bin/pytest -q knowledge-base/tests` |
 | `AGENTS.md` | quy tắc duy nhất cho mọi agent; `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` chỉ trỏ về đây |
 | `agents-doc/` | spec, plan, blueprint cho agent implement (local, không commit) |

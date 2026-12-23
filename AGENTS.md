@@ -16,7 +16,8 @@
 |---|---|
 | Set up: make this clone the team repo / a teammate's machine | `bin/aiw init --name <team> --remote <url>` · `bin/aiw init` — `/aiw-add` |
 | Add a project (new / from its remote / existing folder) | `bin/aiw add --name <p> [--remote <url>] [--path <dir>]` — `/aiw-add` |
-| Every project · one project | `bin/aiw status` · `bin/aiw <p> status` — `/aiw-status` |
+| Every project · one project · save the week's team report | `bin/aiw status` · `bin/aiw <p> status` · `bin/aiw status --save` — `/aiw-status` |
+| Team: members, projects | `TEAM.md`, `projects.json` (team repo) · get every team project: `bin/aiw add --all` |
 | A project's feature lifecycle | `bin/aiw <p> flow board` · `bin/aiw <p> flow next F012` |
 | Template / tool updates | `bin/aiw <p> sync --dry-run` · `bin/aiw upgrade` — `/aiw-sync` |
 | Knowledge: refresh, build, viewer, export to a project, collect lessons, share with the team | `bin/aiw refresh` · `build` · `viewer` · `aiw <p> export` · `aiw <p> candidates` · `aiw share` — `/aiw-knowledge` |

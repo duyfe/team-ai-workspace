@@ -1,7 +1,7 @@
 ---
 title: Phase 1 — Knowledge layer trong project workspace
-status: draft
-updated: 2026-12-09
+status: implemented
+updated: 2026-12-23
 ---
 **TL;DR:** Mỗi project workspace có thêm lớp `.ai/knowledge/`: tài liệu hệ thống có frontmatter kiểm được, controlled vocabulary, trạng thái verify do người xác nhận, ADR có `status` + `summary`, và index sinh tự động trên từng máy. Toàn bộ là stdlib (`know.py`), nên mọi teammate đều chạy được mà không cần hub. Không có graph, MCP hay chuyển dữ liệu KB (Phase 3–4), cũng không đổi gate lifecycle (Phase 2).
 
