@@ -226,6 +226,14 @@ def find(fid: str) -> Feature:
 
 # ---------- gate checks ----------
 
+NO_EVIDENCE = {"", "-", "—", "–", "n/a", "na", "tbd", "?", "ok", "pass", "passed", "met", "yes", "done", "fixed", "✅"}
+
+
+def has_evidence(row: list[str], col: int) -> bool:
+    """The cell says something a person can check (a file, command, commit, reason), not just "ok"."""
+    return len(row) > col and row[col].strip("` .").lower() not in NO_EVIDENCE
+
+
 def check(f: Feature, stage: str) -> list[tuple[bool, str]]:
     r: list[tuple[bool, str]] = []
 
@@ -284,17 +292,23 @@ def check(f: Feature, stage: str) -> list[tuple[bool, str]]:
         need(not missing, "every AC has a test row" + (f" (missing: {', '.join(missing)})" if missing else ""))
         bad = [f"{a}={rows[a][2]}" for a in acs if a in rows and (len(rows[a]) < 3 or rows[a][2].upper() != "PASS")]
         need(not bad, "every AC PASS" + (f" ({', '.join(bad)})" if bad else ""))
+        bare = [a for a in acs if a in rows and len(rows[a]) > 2 and rows[a][2].upper() == "PASS" and not has_evidence(rows[a], 3)]
+        need(not bare, "every PASS has evidence" + (f" (empty: {', '.join(bare)})" if bare else ""))
     elif stage == "review":
         text = doc_ok("REVIEW-REPORT.md")
         comp = {c[0]: c for c in table_rows(section(text, "Spec compliance"), r"AC-\d+")}
         notmet = [a for a in acs if a not in comp or len(comp[a]) < 2 or comp[a][1].lower() != "met"]
         need(acs and not notmet, "every AC met" + (f" (not met / missing: {', '.join(notmet)})" if notmet else ""))
+        nowhere = [a for a in acs if a in comp and a not in notmet and not has_evidence(comp[a], 2)]
+        need(not nowhere, "every met AC says where (file:line / PR)" + (f" (empty: {', '.join(nowhere)})" if nowhere else ""))
         verdicts = {"fixed", "false positive", "accepted risk", "won't fix", "deferred"}
         findings = table_rows(section(text, "Findings"), r"R-\d+")
         no_verdict = [c[0] for c in findings if len(c) < 4 or c[3].lower() not in verdicts]
         need(not no_verdict, f"every finding has a verdict ({len(findings)} findings)" + (f" (missing: {', '.join(no_verdict)})" if no_verdict else ""))
         open_must = [c[0] for c in findings if len(c) >= 4 and c[1].lower() == "must" and c[3].lower() not in {"fixed", "false positive"}]
         need(not open_must, "no open must-fix" + (f" ({', '.join(open_must)})" if open_must else ""))
+        no_note = [c[0] for c in findings if len(c) >= 4 and c[1].lower() == "must" and c[0] not in open_must and not has_evidence(c, 4)]
+        need(not no_note, "every closed must-fix has a note (commit / why it is false)" + (f" (empty: {', '.join(no_note)})" if no_note else ""))
         need(len(section(text, "Security")) > 20, "security section filled")
     elif stage == "ship":
         for s in [x for x in f.flow if x not in {"requirement", "ship", "learn"}]:

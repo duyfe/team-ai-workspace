@@ -16,6 +16,7 @@ Playbook = a proven way of doing one kind of work. Prefer an existing **command 
 | Agent | What it does | Writes code? |
 |---|---|---|
 | `code-reviewer` | Reviews a diff against `.ai/rules.md`, conventions, DoD, the feature's SPEC / CONTRACT | No |
+| `evidence-checker` | Checks each AC, or whether a must-fix finding is real, against the code; has not seen it being written — stage 05 | No |
 | `security-reviewer` | Security review of a diff (secrets, injection, access, data, dependencies, CI) — stage 05 | No |
 
 ## Contributing a new playbook / agent / skill

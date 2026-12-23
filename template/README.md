@@ -27,7 +27,7 @@ This repo holds everything the team (people + Claude Code / other AI tools) need
     ├── CLAUDE.md           ← linked → repo: loads AGENTS.md, .ai/TEAM.md, .ai/STATUS.md, .ai/PROJECT-STATUS-SUMMARY.md
     ├── AGENTS.md           ← linked → repo: repo overview + mandatory rules + how to find/record information
     ├── .claude/            ← copied → repo
-    │   ├── agents/         ← code-reviewer, security-reviewer (+ project-specific agents)
+    │   ├── agents/         ← code-reviewer, security-reviewer, evidence-checker (+ project-specific agents)
     │   └── skills/         ← {{PREFIX}}-status, {{PREFIX}}-report, {{PREFIX}}-flow + one per lifecycle stage (req, define, plan, build, test, review, ship, learn)
     └── .ai/                ← linked → repo
         ├── TEAM.md  INDEX.md  STATUS.md      ← ★ always read / index / lists status/<name>.md (read on demand)

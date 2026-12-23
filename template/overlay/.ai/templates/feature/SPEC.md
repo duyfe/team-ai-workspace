@@ -31,7 +31,7 @@ Level: <low | medium | high>
 <Main risks (business, technical, schedule) and how to reduce them>
 
 ## 7. Open questions
-<!-- "- [ ] question (who answers)". Gate 01 blocks while any box is unchecked: answer it ("- [x] … → answer") or defer it explicitly ("- [x] deferred to <stage/date>: …"). -->
+<!-- "- [ ] question (who answers) · suggested: …". Gate 01 blocks while any box is unchecked: answer it ("- [x] … → answer") or defer it explicitly ("- [x] deferred to <stage/date>: …"). -->
 
 ## 8. Change log
 | Date | Change | Reason / CR | By |

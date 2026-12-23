@@ -50,9 +50,9 @@ flowchart LR
 1. Client email arrives → CTL: `/{{PREFIX}}-req "SSO login"` + paste the email. AI creates `features/F012-sso-login/REQ-012.md`, lists 3 unclear points and drafts the reply. Client answers → `Client confirmed: yes` → gate PASS.
 2. `/{{PREFIX}}-define F012` → `SPEC.md` with AC-1…AC-6, risk medium → gate PASS.
 3. Tech Lead: `/{{PREFIX}}-plan F012` → CONTRACT, PLAN with tasks F012-1…4 (also in `progress.md`), readiness ticked after asking FE / BE / QA → Tech Lead says "approve" → **APPROVED**.
-4. Devs claim F012-1…4 in `progress.md`, `/{{PREFIX}}-build F012-1` on `feature/auth-F012-1`; commits carry `Task: F012-1`, `Refs: AC-1`. All ✅ → gate PASS.
-5. `/{{PREFIX}}-test F012` → every AC has a test; AC-4 FAIL → REJECTED back to build, fix task F012-5, re-test → PASS.
-6. `/{{PREFIX}}-review F012` → code-reviewer (+ security-reviewer when the risk or the touched area calls for it), findings with verdicts → reviewer (not the author) approves → **APPROVED**.
+4. Devs claim F012-1…4 in `progress.md`, `/{{PREFIX}}-build F012-1` on `feature/auth-F012-1`; commits carry `Task: F012-1`, `Refs: AC-1`. The AI writes a failing test per AC first, then the code. All ✅ → gate PASS.
+5. `/{{PREFIX}}-test F012` → every AC has a test with evidence (a `PASS` without evidence is refused); AC-4 FAIL → REJECTED back to build, fix task F012-5, re-test → PASS.
+6. `/{{PREFIX}}-review F012` → evidence-checker (each AC against the code, in a fresh context) and code-reviewer (+ security-reviewer when the risk or the touched area calls for it); every `must` finding is checked again before you see it; findings with verdicts → reviewer (not the author) approves → **APPROVED**.
 7. `/{{PREFIX}}-ship F012` → CHANGELOG, release notes, rollback → CTL says "go" → **APPROVED**; people deploy.
 8. `/{{PREFIX}}-learn F012` → RETRO, lessons written into `domain.md`, `facts.md`, `rules.md` → stage `done`.
 

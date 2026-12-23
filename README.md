@@ -182,7 +182,7 @@ Per-file detail: `template/README.md` (the workspace's own README once created).
 | Skills `/pj-status`, `/pj-report` (default prefix) | Status Q&A, snapshot, weekly report, task notes; end-of-day wrap-up |
 | Feature lifecycle: `workflows/lifecycle.md`, `features/`, `templates/feature/`, `scripts/flow.py`, `CHANGELOG.md` | 8 stages (00 Requirement → 07 Learn) with soft gates and hard gates (Plan, Review, Ship); `flow.py` creates feature folders, keeps the board, runs gate checks and is the only writer of stage / gate log |
 | Skills `/pj-flow` + `/pj-req`, `-define`, `-plan`, `-build`, `-test`, `-review`, `-ship`, `-learn` | Board and gates; one skill per stage, each ending with the gate (the AI never approves hard gates) |
-| Agents `code-reviewer`, `security-reviewer` | Review a diff against `.ai/rules.md` / the feature spec, and for security; report only |
+| Agents `code-reviewer`, `security-reviewer`, `evidence-checker` | Review a diff against `.ai/rules.md` / the feature spec, and for security; check each AC and must-fix finding against the code in a fresh context; report only |
 | `knowledge/` + `scripts/know.py` | System knowledge with checked frontmatter (vocabulary, verification by a named person, ADRs with status + summary) and a generated index — rules in `overlay/.ai/knowledge/README.md`; 2 ADRs (separate workspace repo, task log + share) |
 | `context/`, `governance/`, `playbooks/`, `templates/`, `workflows/`, `retros/` | Skeleton + sample content |
 | Not included | Framework-specific skills / agents / rules — add your project's own under `overlay/.claude/` and `overlay/.ai/` |
@@ -234,6 +234,13 @@ The 8 stages and their gates come from spec-driven AI toolkits, adapted to a mul
 | Requirements → design → tasks with traceable criteria | Kiro specs (EARS requirements, `tasks.md`) | AC-n in Given / When / Then; tasks list the ACs they cover; commits carry `Task:` / `Refs: AC-n` |
 | Role hand-offs, QA gate | BMAD method (analyst → PM → architect → dev → QA) | Gate owners per stage; hard gates need a named human |
 | One rules file every agent reads | KB project (`AGENTS.md` as single source) | `workflows/lifecycle.md` is the only process source; skills point to it |
+| Questions with a recommended answer, gap scan | Spec Kit `/speckit.clarify`, [mattpocock/skills](https://github.com/mattpocock/skills) `grilling` | `-define` steps 4–5 |
+| SPEC / CONTRACT / PLAN consistency | Spec Kit `/speckit.analyze` | `-plan` step 6 |
+| Failing test first, one AC at a time; tests at public interfaces | mattpocock/skills `tdd` | `-build` step 2 |
+| Root cause before fix; evidence before "done" | [obra/superpowers](https://github.com/obra/superpowers) `systematic-debugging`, `verification-before-completion` | `-build/debugging.md`; `flow.py` refuses a PASS without evidence |
+| Official docs of the installed version; rollback trigger | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) `source-driven-development`, `shipping-and-launch` | `-build` step 2; PLAN §6, `-ship` step 2 |
+| Spec check by a separate agent; disprove findings | [trailofbits/skills](https://github.com/trailofbits/skills) `spec-to-code-compliance`, `fp-check` (ideas only, CC BY-SA) | Agent `evidence-checker` |
+| Lesson as a test before a document | [compound-engineering](https://github.com/EveryInc/compound-engineering-plugin) `ce-compound` | `-learn` step 4 |
 | Generated views are not committed | KB project (index rebuilt per machine) | Board computed by `flow.py` / `PROJECT-STATUS.md`; only sources (`STATE.md`, docs) are shared |
 
-Deterministic checks live in `flow.py` (not in prompts), so a gate cannot be "passed" by an AI saying so.
+Deterministic checks live in `flow.py` (not in prompts), so a gate cannot be "passed" by an AI saying so. The practices above are rewritten briefly inside the stage skills, not installed as extra skill packs: those bring their own plan folders and flow, and long or numerous skills tend to help less ([SkillsBench](https://arxiv.org/html/2602.12670v1)).

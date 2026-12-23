@@ -303,6 +303,27 @@ class FlowTest(unittest.TestCase):
         self.write("REVIEW-REPORT.md", REVIEW_OK)
         self.flow("check", "F001", ok=True)
 
+    def test_test_pass_without_evidence_is_blocked(self):
+        self.to_stage("test")
+        for empty in ("", "—", "OK", "PASS"):
+            self.write("TEST-REPORT.md", TEST_OK.replace("| PASS | run 1 |", f"| PASS | {empty} |", 1))
+            self.assertIn("❌ every PASS has evidence (empty: AC-1)", self.flow("check", "F001", ok=False).stdout, empty)
+        self.flow("gate", "F001", "--result", "PASS", "--by", "Chi", ok=False)
+        self.write("TEST-REPORT.md", TEST_OK.replace("| PASS | run 1 |", "| PASS |", 1))  # column left out
+        self.assertIn("(empty: AC-1)", self.flow("check", "F001", ok=False).stdout)
+        self.write("TEST-REPORT.md", TEST_OK)
+        self.flow("check", "F001", ok=True)
+
+    def test_review_needs_location_per_ac_and_note_per_closed_must(self):
+        self.to_stage("review")
+        self.write("REVIEW-REPORT.md", REVIEW_OK.replace("| met | api/auth.ts:22 |", "| met | |"))
+        self.assertIn("(empty: AC-2)", self.flow("check", "F001", ok=False).stdout)
+        for verdict in ("Fixed", "False positive"):
+            self.write("REVIEW-REPORT.md", REVIEW_OK.replace("| Fixed | abc123 |", f"| {verdict} | |"))
+            self.assertIn("(empty: R-1)", self.flow("check", "F001", ok=False).stdout, verdict)
+        self.write("REVIEW-REPORT.md", REVIEW_OK.replace("| Won't fix | style only |", "| Won't fix | |"))  # nit: note optional
+        self.flow("check", "F001", ok=True)
+
     def test_ship_requires_changelog_entry(self):
         self.to_stage("ship")
         self.assertIn("❌ CHANGELOG.md has an entry for F001", self.flow("check", "F001", ok=False).stdout)

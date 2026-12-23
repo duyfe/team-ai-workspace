@@ -16,9 +16,10 @@ argument-hint: 'F<NNN>'
 1. `$FLOW show F<NNN>` — stage `learn`. `RETRO.md` was created by the Ship gate (missing → `$FLOW doc F<NNN> RETRO`).
 2. **Facts first, no guessing:** planned MD (`PLAN.md`) vs actual (`plan.md` actuals / task notes); gate log (rejections, waivers, time per stage from dates); defects in TEST-REPORT / REVIEW-REPORT; commits and notes in `log/F<NNN>-*.md`; change requests in SPEC "Change log".
 3. **Retro with people.** Ask the participants (or the owner collecting their input) what went well / wrong; do not invent opinions. Draft root causes ("why" until it is actionable) and actions with owner + due date.
-4. **Knowledge updates (mandatory)** — each lesson goes where the AI will find it next time, one line each, with the source `(F<NNN> retro)`:
+4. **Knowledge updates (mandatory)** — store a lesson only if someone working from today's code would probably repeat the mistake. **Prefer something that fails by itself** over text someone must read: first ask whether a test, lint rule, type or CI check would catch it. Otherwise one line where the AI will find it, with the source `(F<NNN> retro)`; correct an existing entry rather than adding a second:
    | Lesson about | Write to |
    |---|---|
+   | A mistake a machine can catch | a task to add the test / lint rule / CI check (step 5); list it in RETRO §4 with the task ID |
    | Business rule, client preference | `$AI/knowledge/domain.md` (domain term → `$AI/context/02-team/glossary.md`) |
    | How the system works (architecture, env, integration, codebase map) | the document in `$AI/knowledge/<component>/` (`know.py find`; none yet → `know.py new doc <component> <scope>`); bump `updated:`, and if it was verified set it `stale` unless someone re-verifies |
    | Trap in code / tooling / environment | `$AI/memory/facts.md` (`- [date] [tag] finding → what to do`) |

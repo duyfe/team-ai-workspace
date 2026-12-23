@@ -22,8 +22,11 @@ Runs in `{{CODE_REPO}}` (code changes). Coding rules: `AGENTS.md`, `$AI/rules.md
 
 1. Read the task row in `PLAN.md` (ACs, files, depends on), the matching parts of `SPEC.md` / `CONTRACT.md`, facts for the area. Propose a short plan (files to touch, tests to add); high risk → wait for the user's OK.
 2. **Implement only this task.** Anything the task / ACs do not ask for = scope creep: stop and ask (`lifecycle.md` §4). A contract that does not work in practice → stop, record the question in `progress.md` §5; do not silently change the interface.
+   - **Test first, one AC at a time:** write the test, run it and see it fail for the expected reason, write just enough code, see it pass, next AC. Not practical (styling, configuration, no test setup) → say why and how you verified instead.
+   - **Tests worth keeping:** go through the public interface, not internals; take expected values from the SPEC or a worked example, never recomputed the way the code does; a mock returns only what the real service returns.
+   - **Library / framework code:** take the version from the lockfile and follow existing usage in the repo. New or unsure API → check the official docs of that version and cite the page; cannot check → say it is unverified.
 3. **Trace.** Commit messages (when the user asks you to commit): subject with the change, trailers `Task: F<NNN>-n` and `Refs: AC-…`. No AI attribution trailers. Tests name the AC they cover (`it("AC-2: …")` or a comment).
-4. **Verify.** Run lint and the related tests (commands in `AGENTS.md`); report PASS / FAIL / NOT RUN with the reason. Never claim a pass you did not see.
+4. **Verify.** Run lint and the related tests (commands in `AGENTS.md`); report PASS / FAIL / NOT RUN with the reason. Never claim a pass you did not see: quote the command and its result from **after** the last code change. A failure you cannot explain → `debugging.md` in this skill's folder, before any fix.
 5. **Record.** Task note in `$AI/tasks/{{TRACK}}/log/F<NNN>-n.md` (done · remaining · blocked; `/{{PREFIX}}-status note`), evidence in the `progress.md` row (PR / commit + what is left), ✅ only when the PR is merged per DoD. Non-obvious findings → `memory/facts.md`.
 6. Never push, open PRs or merge unless asked.
 
