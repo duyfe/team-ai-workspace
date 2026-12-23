@@ -2,6 +2,41 @@
 
 One tool for a team's AI work: **project workspaces** (one per real project, each its own git repo), the **feature lifecycle** (00 Requirement → 07 Learn with gates), and the **knowledge base** (architecture, env, decisions, code graph, MCP `kb-graph`). This repo is the **template**: a team clones it, runs `aiw init`, and from then on everything is `aiw …`.
 
+## Why use aiw
+
+AI writes code quickly. A team still has to know what was agreed, who approved it, whether it was really tested, and what was learned. aiw keeps those answers in git, next to the work.
+
+- **The AI cannot call its own work done.** A script checks each stage, refuses a PASS without evidence, and leaves Plan, Review and Ship to a named person.
+- **Anyone can see where work stands.** Stage, owner, tasks and waiting approvals are plain files; one command shows every project.
+- **Projects stay separate.** Each has its own repo and access rights, and aiw never copies one project's data into another.
+- **Knowledge outlives the chat.** Decisions, system docs and lessons are checked, and the next session reads them.
+- **Process matches the size of the work.** A bug fix is one task row and a PR; only larger features go through all 8 stages.
+- **Little to depend on.** The CLI and the lifecycle need git and Python, with no server and no extra packages (the knowledge graph installs a few).
+
+### How it compares
+
+Scores out of 10, by kind of tool:
+
+| Criterion | aiw | Spec-first toolkits | Role-based agent frameworks | Skill packs | Assistant + rules file | Why aiw gets this score |
+|---|:-:|:-:|:-:|:-:|:-:|---|
+| Approval gates | **9** | 7 | 7 | 5 | 2 | `flow.py` runs the checks; Plan, Review and Ship need a person listed in `TEAM.md`. It cannot prove who typed the name |
+| Evidence before "done" | **8** | 7 | 7 | 8 | 3 | A PASS without evidence is refused; people still judge whether the evidence is good |
+| Shared team progress | **9** | 5 | 8 | 3 | 2 | Tasks, owners, stages and weekly reports, shared through git |
+| Several projects, kept apart | **9** | 6 | 6 | 4 | 2 | One repo per project, one overview; no project receives another's data |
+| Lasting knowledge | **9** | 5 | 7 | 7 | 3 | Decisions and system docs checked by script and verified by a named person; code graph for the AI |
+| Request → task → test trace | **8** | 8 | 9 | 5 | 2 | Every acceptance criterion needs a task, a test result and a code location |
+| Fit for small work | **7** | 7 | 8 | 8 | 9 | Three sizes; a bug fix skips the 8 stages |
+| Quick to set up | **6** | 7 | 6 | 9 | 10 | Only git and Python for the core, but a team repo and a workspace come first |
+| Choice of AI assistants | **5** | 9 | 9 | 9 | 9 | Skills and agents are written for Claude Code; others can read `AGENTS.md` and run the scripts |
+| Maturity and community | **3** | 9 | 9 | 9 | 9 | New, no public track record yet, Windows not yet tested end to end |
+| **Team control (first 6)** | **8.7** | 6.3 | 7.3 | 5.3 | 2.3 | What aiw is built for |
+| **Ease and adoption (last 4)** | **5.3** | 8.0 | 8.0 | 8.8 | 9.3 | Where the others are ahead |
+| **Overall** | **7.3** | 7.0 | 7.6 | 6.7 | 5.1 | Plain average, no weighting |
+
+**How to read this.** These are the aiw authors' own scores, so expect some bias. They compare what each kind of tool offers, based on aiw's code and tests and the public docs of five widely used tools (December 2026); individual tools differ. 9–10 = built in and checked by a script, or no real limits; 7–8 = built in, with limits; 5–6 = partial; 3–4 = mostly up to you; 1–2 = not offered. **Nobody has measured** whether aiw makes a team faster or its code better than these alternatives do.
+
+**Choose aiw when** several people, or several client projects, share AI-assisted work and someone must approve it. **Choose something else when** you work alone on one repo (a skill pack is quicker to start), or your team uses several AI assistants.
+
 ## Use it
 
 New here? Open **[docs/guide.html](docs/guide.html)** in a browser: what aiw is, install, daily use, structure and data, in Vietnamese.
