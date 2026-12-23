@@ -4,7 +4,7 @@ description: End-of-day wrap-up for a {{PROJECT}} dev — today's commits → ta
 argument-hint: "[--dry-run] [--date YYYY-MM-DD] [extra notes]"
 ---
 
-# /{{PREFIX}}-report $ARGUMENTS
+# /{{PREFIX}}-report
 
 Close the working day so teammates and the manager see where each task stands without asking. You gather evidence, draft every update, let the user confirm once, then write the workspace files. You never push and never commit code.
 

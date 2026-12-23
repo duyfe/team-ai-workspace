@@ -22,5 +22,6 @@ updated: [[DATE]]
 
 ## 4. Knowledge updates
 <!-- Mandatory: where each lesson was stored, so the AI finds it next time. Or "none — <reason>". -->
+- [check] <lesson> → test / lint rule / CI check, task <ID>
 - [business] <lesson> → `.ai/knowledge/domain.md` §…
 - [system] <lesson> → `.ai/knowledge/<component>/<doc>.md` / `.ai/memory/facts.md` / `.ai/rules.md` / ADR `.ai/knowledge/decisions/…`

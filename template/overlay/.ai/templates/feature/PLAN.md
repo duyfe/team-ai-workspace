@@ -18,7 +18,7 @@ updated: [[DATE]]
 | [[ID]]-2 | <…> | BE | | AC-2 | [[ID]]-1 | |
 
 ## 3. Test approach
-<Which ACs are covered by unit / integration / E2E / manual tests, test data>
+<Which ACs are covered by unit / integration / E2E / manual tests, through which interface, test data>
 
 ## 4. Risks & mitigation
 | Risk | Mitigation | Owner |
@@ -30,3 +30,9 @@ updated: [[DATE]]
 - [ ] BE: data, endpoints, errors and permissions are clear
 - [ ] QA: every AC can be tested and test data is available
 - [ ] Estimates agreed by the people doing the tasks
+
+## 6. Release & rollback
+<!-- Planned here, confirmed at Ship. A plain revert is enough → replace the lines with "N/A — <reason>". -->
+- Release: <all at once / flag / part of the users; deploy order, migrations>
+- Go back: <how, how long it takes, what cannot be undone>
+- Watch: <signal and threshold that trigger the rollback, who watches, for how long>

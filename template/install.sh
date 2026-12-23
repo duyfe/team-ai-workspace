@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install the team AI workspace into a {{CODE_REPO}} checkout (or one of its worktrees).
 #   - links  : .ai/  CLAUDE.md  AGENTS.md  → workspace (edits land in the workspace repo)
-#   - copies : .claude/agents/*  .claude/skills/*  .claude/launch.json (via scripts/sync.sh)
+#   - copies : .claude/agents/*  .claude/skills/*  .claude/launch.json  .agents/skills/* (via scripts/sync.sh)
 #   - hooks  : post-commit (log commit into the task log), pre-push (share workspace in background)
 #              inserted as a marked block right after the shebang — existing hooks (husky…) keep working
 # Existing real files are moved to <workspace>/backups/<timestamp>/ first — never deleted.
@@ -27,7 +27,7 @@ BACKUP="$WS/backups/$STAMP"
 run() { if (( DRY )); then echo "  [dry-run] $*"; else "$@"; fi; }
 
 # The installed paths must not show up in the code repo's git status
-for p in .ai CLAUDE.md AGENTS.md .claude; do
+for p in .ai CLAUDE.md AGENTS.md .claude .agents; do
   git -C "$REPO" check-ignore -q "$p" || echo "WARNING: $p is not gitignored in $REPO — add it to .git/info/exclude (SETUP.md step 2)"
 done
 
@@ -113,7 +113,7 @@ if (( DRY )); then "$WS/scripts/sync.sh" --check "$REPO" || true; else "$WS/scri
 cat <<EOF
 
 Done. Next:
-  1. Open Claude Code in $REPO — approve the import prompt for CLAUDE.md (it points outside the repo).
-  2. Check: /{{PREFIX}}-status is listed, .ai/INDEX.md opens.
+  1. Open your AI tool in $REPO. Claude Code: approve the import prompt for CLAUDE.md (it points outside the repo). Other tools: $WS/docs/09-ai-tools.md.
+  2. Check: ask "Read .ai/TEAM.md: who am I in the team?"; {{PREFIX}}-status is listed as a skill.
   3. After 'git pull' in the workspace: $WS/scripts/sync.sh "$REPO"
 EOF

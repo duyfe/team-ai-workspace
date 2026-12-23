@@ -1,7 +1,10 @@
 # Playbook: Debugging
 
+Steps the AI follows: `.claude/skills/{{PREFIX}}-build/debugging.md` (find the cause before any fix, stop after 3 failed fixes).
+
 ## Prompt
 ```
+Follow .claude/skills/{{PREFIX}}-build/debugging.md.
 Read .ai/knowledge/{{CODE_REPO}}/architecture.md (check its verification status).
 I have the error below. Please:
 1. Summarise the symptom

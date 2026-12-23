@@ -2,6 +2,41 @@
 
 One tool for a team's AI work: **project workspaces** (one per real project, each its own git repo), the **feature lifecycle** (00 Requirement → 07 Learn with gates), and the **knowledge base** (architecture, env, decisions, code graph, MCP `kb-graph`). This repo is the **template**: a team clones it, runs `aiw init`, and from then on everything is `aiw …`.
 
+## Why use aiw
+
+AI writes code quickly. A team still has to know what was agreed, who approved it, whether it was really tested, and what was learned. aiw keeps those answers in git, next to the work.
+
+- **The AI cannot call its own work done.** A script checks each stage, refuses a PASS without evidence, and leaves Plan, Review and Ship to a named person.
+- **Anyone can see where work stands.** Stage, owner, tasks and waiting approvals are plain files; one command shows every project.
+- **Projects stay separate.** Each has its own repo and access rights, and aiw never copies one project's data into another.
+- **Knowledge outlives the chat.** Decisions, system docs and lessons are checked, and the next session reads them.
+- **Process matches the size of the work.** A bug fix is one task row and a PR; only larger features go through all 8 stages.
+- **Little to depend on.** The CLI and the lifecycle need git and Python, with no server and no extra packages (the knowledge graph installs a few).
+
+### How it compares
+
+Scores out of 10, by kind of tool:
+
+| Criterion | aiw | Spec-first toolkits | Role-based agent frameworks | Skill packs | Assistant + rules file | Why aiw gets this score |
+|---|:-:|:-:|:-:|:-:|:-:|---|
+| Approval gates | **9** | 7 | 7 | 5 | 2 | `flow.py` runs the checks; Plan, Review and Ship need a person listed in `TEAM.md`. It cannot prove who typed the name |
+| Evidence before "done" | **8** | 7 | 7 | 8 | 3 | A PASS without evidence is refused; people still judge whether the evidence is good |
+| Shared team progress | **9** | 5 | 8 | 3 | 2 | Tasks, owners, stages and weekly reports, shared through git |
+| Several projects, kept apart | **9** | 6 | 6 | 4 | 2 | One repo per project, one overview; no project receives another's data |
+| Lasting knowledge | **9** | 5 | 7 | 7 | 3 | Decisions and system docs checked by script and verified by a named person; code graph for the AI |
+| Request → task → test trace | **8** | 8 | 9 | 5 | 2 | Every acceptance criterion needs a task, a test result and a code location |
+| Fit for small work | **7** | 7 | 8 | 8 | 9 | Three sizes; a bug fix skips the 8 stages |
+| Quick to set up | **6** | 7 | 6 | 9 | 10 | Only git and Python for the core, but a team repo and a workspace come first |
+| Choice of AI assistants | **7** | 9 | 9 | 9 | 9 | Instructions and skills use the shared formats (`AGENTS.md`, `.agents/skills`); built first for Claude Code, a full feature has not been run in the others yet |
+| Maturity and community | **3** | 9 | 9 | 9 | 9 | New, no public track record yet, Windows not yet tested end to end |
+| **Team control (first 6)** | **8.7** | 6.3 | 7.3 | 5.3 | 2.3 | What aiw is built for |
+| **Ease and adoption (last 4)** | **5.8** | 8.0 | 8.0 | 8.8 | 9.3 | Where the others are ahead |
+| **Overall** | **7.5** | 7.0 | 7.6 | 6.7 | 5.1 | Plain average, no weighting |
+
+**How to read this.** These are the aiw authors' own scores, so expect some bias. They compare what each kind of tool offers, based on aiw's code and tests and the public docs of five widely used tools (December 2026); individual tools differ. 9–10 = built in and checked by a script, or no real limits; 7–8 = built in, with limits; 5–6 = partial; 3–4 = mostly up to you; 1–2 = not offered. **Nobody has measured** whether aiw makes a team faster or its code better than these alternatives do.
+
+**Choose aiw when** several people, or several client projects, share AI-assisted work and someone must approve it. **Choose something else when** you work alone on one repo (a skill pack is quicker to start), or you want something with a large community behind it.
+
 ## Use it
 
 New here? Open **[docs/guide.html](docs/guide.html)** in a browser: what aiw is, install, daily use, structure and data, in Vietnamese.
@@ -38,7 +73,7 @@ aiw shop flow board · aiw shop flow next F012                   # feature lifec
 | `aiw sync` · `aiw upgrade` | Template updates into every project · tool updates from the upstream template |
 | `aiw doctor` · `aiw leaks` | Health check · scan before committing to the template |
 
-In Claude Code (opened in the aiw folder): `/aiw-status`, `/aiw-add`, `/aiw-sync`, `/aiw-knowledge`. Inside a project's code repo: the project's own `/pj-…` skills.
+In Claude Code (opened in the aiw folder): `/aiw-status`, `/aiw-add`, `/aiw-sync`, `/aiw-knowledge`. Inside a project's code repo: the project's own `/pj-…` skills. Codex, Cursor, Copilot and others work too: [template/docs/09-ai-tools.md](template/docs/09-ai-tools.md).
 
 ### macOS, Linux and Windows — same commands
 
@@ -74,7 +109,7 @@ flowchart TB
     SCR["scripts/ install · share · doctor · sync"]
   end
   subgraph CODE["&lt;code repo&gt; (the product)"]
-    LINK[".ai/ · CLAUDE.md · AGENTS.md (links)<br/>.claude/ skills + agents (copies)<br/>git hooks post-commit · pre-push"]
+    LINK[".ai/ · CLAUDE.md · AGENTS.md (links)<br/>.claude/ skills + agents, .agents/ skills (copies)<br/>git hooks post-commit · pre-push"]
   end
   UP -- "aiw upgrade" --> HUB
   TPL -- "aiw add (new) · aiw sync (managed files only)" --> WS
@@ -163,8 +198,8 @@ ai-workspace/
 ├── README.md        ← you are here (for whoever sets up a workspace)
 ├── init.sh          ← creates a new workspace from template/
 └── template/        ← complete workspace, still holding {{…}} variables and __PREFIX__ / __TRACK__ names
-    ├── README.md, SETUP.md, CLAUDE.md, install.sh, .gitignore, .gitattributes
-    ├── docs/        ← 01 overview · 02 dev guide · 03 manager guide · 04 status & sync · 05 maintenance · 06 commands · 07 troubleshooting · 08 feature lifecycle
+    ├── README.md, SETUP.md, AGENTS.md, CLAUDE.md, install.sh, .gitignore, .gitattributes
+    ├── docs/        ← 01 overview · 02 dev guide · 03 manager guide · 04 status & sync · 05 maintenance · 06 commands · 07 troubleshooting · 08 feature lifecycle · 09 AI tools
     ├── scripts/     ← sync.sh, share.sh, doctor.sh, merge-table-rows.py, hooks/post-commit, hooks/pre-push
     └── overlay/     ← installed into the code repo: CLAUDE.md, AGENTS.md, .claude/{agents,skills}, .ai/
 ```
@@ -182,7 +217,7 @@ Per-file detail: `template/README.md` (the workspace's own README once created).
 | Skills `/pj-status`, `/pj-report` (default prefix) | Status Q&A, snapshot, weekly report, task notes; end-of-day wrap-up |
 | Feature lifecycle: `workflows/lifecycle.md`, `features/`, `templates/feature/`, `scripts/flow.py`, `CHANGELOG.md` | 8 stages (00 Requirement → 07 Learn) with soft gates and hard gates (Plan, Review, Ship); `flow.py` creates feature folders, keeps the board, runs gate checks and is the only writer of stage / gate log |
 | Skills `/pj-flow` + `/pj-req`, `-define`, `-plan`, `-build`, `-test`, `-review`, `-ship`, `-learn` | Board and gates; one skill per stage, each ending with the gate (the AI never approves hard gates) |
-| Agents `code-reviewer`, `security-reviewer` | Review a diff against `.ai/rules.md` / the feature spec, and for security; report only |
+| Agents `code-reviewer`, `security-reviewer`, `evidence-checker` | Review a diff against `.ai/rules.md` / the feature spec, and for security; check each AC and must-fix finding against the code in a fresh context; report only |
 | `knowledge/` + `scripts/know.py` | System knowledge with checked frontmatter (vocabulary, verification by a named person, ADRs with status + summary) and a generated index — rules in `overlay/.ai/knowledge/README.md`; 2 ADRs (separate workspace repo, task log + share) |
 | `context/`, `governance/`, `playbooks/`, `templates/`, `workflows/`, `retros/` | Skeleton + sample content |
 | Not included | Framework-specific skills / agents / rules — add your project's own under `overlay/.claude/` and `overlay/.ai/` |
@@ -234,6 +269,13 @@ The 8 stages and their gates come from spec-driven AI toolkits, adapted to a mul
 | Requirements → design → tasks with traceable criteria | Kiro specs (EARS requirements, `tasks.md`) | AC-n in Given / When / Then; tasks list the ACs they cover; commits carry `Task:` / `Refs: AC-n` |
 | Role hand-offs, QA gate | BMAD method (analyst → PM → architect → dev → QA) | Gate owners per stage; hard gates need a named human |
 | One rules file every agent reads | KB project (`AGENTS.md` as single source) | `workflows/lifecycle.md` is the only process source; skills point to it |
+| Questions with a recommended answer, gap scan | Spec Kit `/speckit.clarify`, [mattpocock/skills](https://github.com/mattpocock/skills) `grilling` | `-define` steps 4–5 |
+| SPEC / CONTRACT / PLAN consistency | Spec Kit `/speckit.analyze` | `-plan` step 6 |
+| Failing test first, one AC at a time; tests at public interfaces | mattpocock/skills `tdd` | `-build` step 2 |
+| Root cause before fix; evidence before "done" | [obra/superpowers](https://github.com/obra/superpowers) `systematic-debugging`, `verification-before-completion` | `-build/debugging.md`; `flow.py` refuses a PASS without evidence |
+| Official docs of the installed version; rollback trigger | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) `source-driven-development`, `shipping-and-launch` | `-build` step 2; PLAN §6, `-ship` step 2 |
+| Spec check by a separate agent; disprove findings | [trailofbits/skills](https://github.com/trailofbits/skills) `spec-to-code-compliance`, `fp-check` (ideas only, CC BY-SA) | Agent `evidence-checker` |
+| Lesson as a test before a document | [compound-engineering](https://github.com/EveryInc/compound-engineering-plugin) `ce-compound` | `-learn` step 4 |
 | Generated views are not committed | KB project (index rebuilt per machine) | Board computed by `flow.py` / `PROJECT-STATUS.md`; only sources (`STATE.md`, docs) are shared |
 
-Deterministic checks live in `flow.py` (not in prompts), so a gate cannot be "passed" by an AI saying so.
+Deterministic checks live in `flow.py` (not in prompts), so a gate cannot be "passed" by an AI saying so. The practices above are rewritten briefly inside the stage skills, not installed as extra skill packs: those bring their own plan folders and flow, and long or numerous skills tend to help less ([SkillsBench](https://arxiv.org/html/2602.12670v1)).

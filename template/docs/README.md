@@ -21,6 +21,7 @@ The workspace keeps the {{PROJECT}} project's information and status (`{{CODE_RE
 | [05-maintenance.md](05-maintenance.md) | Editing agents / skills / docs, releasing, maintenance schedule, uninstalling |
 | [06-command-reference.md](06-command-reference.md) | Every command, script, skill, option |
 | [07-troubleshooting.md](07-troubleshooting.md) | Common errors and fixes |
+| [09-ai-tools.md](09-ai-tools.md) | Using the workspace with Codex, Cursor, Copilot… as well as Claude Code |
 | [08-feature-lifecycle.md](08-feature-lifecycle.md) | The 8 stages (Requirement → Learn), gates and hard gates, who runs which skill, `flow.py` |
 
 Documents for the AI (coding rules, plan, progress…) live in `overlay/.ai/` — index: `overlay/.ai/INDEX.md`.

@@ -8,10 +8,10 @@ Maintainer: <name>. Anyone can propose changes via a PR / MR to the workspace re
 |---|---|---|
 | Documents for the AI (rules, context, playbooks, ADRs) | `overlay/.ai/...` (or `.ai/...` in the code repo — same file) | Commit the workspace |
 | An agent | `overlay/.claude/agents/<name>.md` | `scripts/sync.sh <repo>` → commit |
-| A skill | `overlay/.claude/skills/<name>/…` | `scripts/sync.sh <repo>` (also copies `{{PREFIX}}-status` to the workspace root) → commit |
+| A skill | `overlay/.claude/skills/<name>/…` | `scripts/sync.sh <repo>` (also fills `.agents/skills/` and the workspace root) → commit. Write for every AI tool: no `$ARGUMENTS`, no tool names; `name` = folder name |
 | Agent / skill edited by mistake in `{{CODE_REPO}}/.claude/` | — | `scripts/sync.sh collect <repo>` → review `git diff` → commit |
 | `CLAUDE.md`, `AGENTS.md` used in the code repo | `overlay/CLAUDE.md`, `overlay/AGENTS.md` | Commit (linked, no sync needed) |
-| `CLAUDE.md` when the workspace is opened directly | Root `CLAUDE.md` | Commit |
+| Instructions when the workspace is opened directly | Root `AGENTS.md` (`CLAUDE.md` only imports it) | Commit |
 | Scripts, hooks | `scripts/…` | Hooks: everyone reruns `install.sh` if paths / names change |
 | Project-specific checks in `doctor.sh` | The `# >>> project-specific checks` block | Commit |
 
@@ -84,5 +84,5 @@ Before releasing: scan for secrets (`grep -rnIE "token|password|secret|AKIA|ghp_
 ## Uninstalling from a machine
 
 1. Delete the 3 links in `{{CODE_REPO}}`: `.ai`, `CLAUDE.md`, `AGENTS.md`; restore older files from `{{WS_NAME}}/backups/<timestamp>/` if needed.
-2. Delete the files in `.claude/` listed in `.claude/.ai-workspace-manifest`.
+2. Delete the files in `.claude/` listed in `.claude/.ai-workspace-manifest`, and those in `.agents/` listed in `.claude/.ai-workspace-manifest-agents`.
 3. Open `.git/hooks/post-commit` and `.git/hooks/pre-push` and remove the block between `# >>> {{WS_NAME}}` and `# <<< {{WS_NAME}}`.

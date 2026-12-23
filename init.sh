@@ -94,8 +94,8 @@ done
 chmod +x "$TARGET/install.sh" "$TARGET"/scripts/*.sh "$TARGET"/scripts/hooks/* "$TARGET/scripts/merge-table-rows.py" "$TARGET/overlay/.ai/scripts/"*.sh "$TARGET/overlay/.ai/scripts/flow.py" "$TARGET/overlay/.ai/scripts/know.py"
 
 # Skill copy for sessions opened in the workspace itself (sync.sh keeps it up to date later)
-mkdir -p "$TARGET/.claude/skills"
-for s in status flow req define plan ship learn; do cp -R "$TARGET/overlay/.claude/skills/$PREFIX-$s" "$TARGET/.claude/skills/"; done
+mkdir -p "$TARGET/.claude/skills" "$TARGET/.agents/skills"
+for s in status flow req define plan ship learn; do for d in .claude .agents; do cp -R "$TARGET/overlay/.claude/skills/$PREFIX-$s" "$TARGET/$d/skills/"; done; done
 
 # First summary (gitignored, per machine) so the @import in CLAUDE.md resolves before the first update
 cat > "$TARGET/overlay/.ai/PROJECT-STATUS-SUMMARY.md" <<EOF

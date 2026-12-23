@@ -8,7 +8,7 @@ status: active
 
 # Playbook — PR review
 
-Prompt for Claude Code:
+Prompt (a tool without named agents: ask it to follow `.claude/agents/code-reviewer.md` in a new session):
 ```text
 Review the files changed in `git diff <base>...HEAD` (changed files only) with the code-reviewer agent.
 If it touches auth, user input, secrets or external scripts → add a security review.

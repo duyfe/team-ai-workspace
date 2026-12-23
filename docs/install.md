@@ -14,7 +14,7 @@ New to aiw: read [guide.html](guide.html) first (Vietnamese, open it in a browse
 | Teammate, the team repo exists | Set up your machine, get the projects | 1 → 3 → 6 |
 | Anyone, adding a project | Add it, fill it, link it to the code | 4 → 5 → 6 |
 | Your workspace was made before the knowledge layer | Upgrade it | 7 |
-| Manager / PM (no code) | Clone the team repo + the project workspaces, open them in Claude Code | 1 → 3, then [template/docs/03](../template/docs/03-manager-guide.md) |
+| Manager / PM (no code) | Clone the team repo + the project workspaces, open them in your AI tool | 1 → 3, then [template/docs/03](../template/docs/03-manager-guide.md) |
 
 Names used below: `<team>` = team name (e.g. `acme`), `<p>` = project name (`shop`, lowercase, digits, dash), `<repo>` = the code repo folder.
 
@@ -25,7 +25,7 @@ Names used below: `<team>` = team name (e.g. `acme`), `<p>` = project name (`sho
 | git | Xcode CLT / package manager | [Git for Windows](https://git-scm.com/download/win) — its Git Bash runs the workspace scripts | `git --version` |
 | Python 3.8+ | system or python.org | python.org, tick *Add python.exe to PATH* | `python3 --version` (Windows: `py -3 --version`) |
 | bash | built in | from Git for Windows (aiw finds it; never WSL's) | `bash --version` |
-| Claude Code | CLI or desktop app | same | `claude --version` |
+| An AI coding tool | Claude Code (CLI or desktop app), or [another one](../template/docs/09-ai-tools.md) | same | e.g. `claude --version` |
 | Access | read/write on the team repo and each project workspace repo; read on the code repo | same | `git ls-remote <url>` |
 
 Windows: turn on *Settings → System → For developers → Developer Mode*, so `install.sh` makes real symlinks. Without it you get a junction for `.ai/` and hard links for `CLAUDE.md` / `AGENTS.md`; rerun the install if an editor replaces one of them. `doctor.sh` tells you when that has happened.
@@ -102,7 +102,7 @@ Open the workspace (`aiw <p> path`) and fill it before inviting the team. Every 
 | 6 | `overlay/.ai/tasks/<track>/progress.md`, `plan.md` | task table (keep the column order, the hook reads it), monthly plan |
 | 7 | `overlay/.ai/context/01-org/security-policy.md` | allowed AI tools, the repo's secret files (names only) |
 
-Tip: open Claude Code in the workspace and ask it to read the code repo and draft rows 2 and 5. Then review the drafts yourself.
+Tip: open your AI tool in the workspace and ask it to read the code repo and draft rows 2 and 5. Then review the drafts yourself.
 
 Knowledge commands (run from the workspace; Windows: `py -3` for `python3`):
 
@@ -132,7 +132,7 @@ cd "$(aiw <p> path)" && git add -A && git commit -m "workspace: first fill" && g
 1. The installed paths must be ignored in the code repo. If its `.gitignore` does not list them and you may not change it, ignore them locally:
 
 ```bash
-cd <path to repo> && printf '%s\n' .ai CLAUDE.md AGENTS.md .claude CLAUDE.local.md >> .git/info/exclude
+cd <path to repo> && printf '%s\n' .ai CLAUDE.md AGENTS.md .claude .agents CLAUDE.local.md >> .git/info/exclude
 ```
 
 2. Preview, then install:
@@ -145,7 +145,7 @@ aiw <p> install <path to repo>
 ```
 
 What it does:
-- links `.ai/`, `CLAUDE.md` and `AGENTS.md` to the workspace, and copies agents and skills into `.claude/`;
+- links `.ai/`, `CLAUDE.md` and `AGENTS.md` to the workspace, and copies agents and skills into `.claude/` (skills also into `.agents/skills/`, for other AI tools);
 - adds two git hooks, inserted so that existing hooks (husky…) keep working:
   - `post-commit` logs commits into the task log;
   - `pre-push` shares the workspace when you push code;
@@ -199,8 +199,8 @@ To do by hand afterwards:
 | Knowledge | `python3 overlay/.ai/scripts/know.py check` (in the workspace) | `0 error(s)` |
 | Every project | `aiw status` | Template ✅, Knowledge column filled |
 
-In Claude Code, opened in the code repo:
-1. The first time, approve the `CLAUDE.md` import (the file lives outside the repo).
+In your AI tool, opened in the code repo ([not Claude Code?](../template/docs/09-ai-tools.md)):
+1. Claude Code: the first time, approve the `CLAUDE.md` import (the file lives outside the repo).
 2. Ask "Read .ai/TEAM.md and tell me who I am in the team". The answer must come from the file.
 3. Ask "Where is the API deployed?". It should cite `.ai/index/knowledge.md` and a file in `.ai/knowledge/`, with its verification status.
 4. Type `/`: `/pj-status`, `/pj-report`, `/pj-flow` are listed.

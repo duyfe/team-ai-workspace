@@ -1,7 +1,7 @@
 # 02 — Dev guide
 
 > Prerequisite: installed per [SETUP](../SETUP.md), `doctor.sh` reports `0 fail`.
-> Every `/...` command is typed in Claude Code opened in `{{CODE_REPO}}`.
+> Every `/...` command is typed in your AI tool opened in `{{CODE_REPO}}`. Some tools use `$` instead of `/`, or plain words: [09](09-ai-tools.md).
 
 ## A working day
 
@@ -45,7 +45,7 @@ The branch name **ends with the task ID** (`…-A-6`, `…-W0-2`, `…-F-1a`) �
 |---|---|
 | Regular coding | Hand it to the AI; it follows `.ai/rules.md` and `AGENTS.md` |
 | Review before opening a PR | Playbook `.ai/playbooks/code-review.md` (agent `code-reviewer`) |
-| Finding a bug | Playbook `.ai/playbooks/debug.md` |
+| Finding a bug | Playbook `.ai/playbooks/debug.md` (cause first, then the fix) |
 | Work you repeat often | Propose it as a skill / playbook ([05 Maintenance](05-maintenance.md)) |
 
 Coding rules: `.ai/rules.md`. Branches, commits, PRs: `.ai/context/02-team/coding-conventions.md`.

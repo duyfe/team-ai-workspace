@@ -38,7 +38,7 @@ flowchart LR
 ```
 
 - **Link (symlink):** editing `.ai/` in the code repo edits the workspace file directly.
-- **Copy:** agents and skills are copied (loading symlinked agents/skills folders is not documented by Claude Code — ADR-0001). After editing, run `sync.sh`.
+- **Copy:** agents and skills are copied, skills also to `.agents/skills/` for other AI tools ([09](09-ai-tools.md)) (loading symlinked agents/skills folders is not documented by Claude Code — ADR-0001). After editing, run `sync.sh`.
 - In `{{CODE_REPO}}` all these paths are ignored → nothing leaks into the code.
 
 ## Main components
@@ -60,6 +60,7 @@ flowchart LR
 | `/{{PREFIX}}-report` | skill | End of day: task notes, status, daily report |
 | `workflows/lifecycle.md`, `features/F<NNN>-*/` | `.ai/` | 8-stage feature lifecycle with gates; one folder per feature ([08](08-feature-lifecycle.md)) |
 | `/{{PREFIX}}-flow` + `/{{PREFIX}}-req`…`/{{PREFIX}}-learn` | skills | Board and gates; one skill per stage |
+| `evidence-checker` | agent | Checks each AC, and each must-fix finding, against the code in a fresh context (stage 05) |
 | `code-reviewer`, `security-reviewer` | agents | Review a diff against `.ai/rules.md` / the spec, and for security, before human review |
 
 ## Status data flow

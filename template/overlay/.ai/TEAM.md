@@ -1,6 +1,6 @@
 # TEAM.md — {{PROJECT}} team context
 
-> Every AI tool of the team reads this file before working (preloaded via `CLAUDE.md`). Keep it **under ~150 lines**; detail lives elsewhere, see `.ai/INDEX.md`.
+> Every AI tool of the team reads this file before working (Claude Code preloads it; other tools are sent here by `AGENTS.md`). Keep it **under ~150 lines**; detail lives elsewhere, see `.ai/INDEX.md`.
 > Last updated: {{TODAY}} by <name> (<what changed>)
 
 ## 1. Who the team is

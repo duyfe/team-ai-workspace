@@ -70,7 +70,7 @@ details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:6
 <body>
 <header>
 <h1>aiw giúp cả nhóm và AI làm việc trên cùng một bộ thông tin</h1>
-<p>Kế hoạch, tiến độ, quy tắc và hiểu biết về hệ thống được ghi thành file, đặt ở một chỗ. Ai mở Claude Code cũng nhận được cùng câu trả lời, không phải kể lại từ đầu.</p>
+<p>Kế hoạch, tiến độ, quy tắc và hiểu biết về hệ thống được ghi thành file, đặt ở một chỗ. Ai mở trợ lý AI cũng nhận được cùng câu trả lời, không phải kể lại từ đầu.</p>
 <div class="map" role="group" aria-label="Cấu trúc ba tầng: repo nhóm, workspace dự án, repo code">
 <div><b>Repo nhóm</b><span>Mỗi nhóm có một</span><ul><li>Lệnh <code>aiw</code></li><li>Thành viên và danh sách dự án</li><li>Kho tri thức chung</li></ul></div>
 <p>tạo và cập nhật</p>
@@ -92,7 +92,7 @@ details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:6
 <tr><td>Task</td><td>Một việc nhỏ, có mã như <code>A-6</code>.</td></tr>
 <tr><td>Tính năng</td><td>Một yêu cầu lớn hơn, có mã như <code>F012</code>, đi qua các bước từ yêu cầu đến phát hành.</td></tr>
 <tr><td>Cổng duyệt</td><td>Điểm dừng để kiểm tra trước khi sang bước sau. Cổng cứng phải có người duyệt, AI không được tự duyệt.</td></tr>
-<tr><td>Skill</td><td>Lệnh gõ trong Claude Code, bắt đầu bằng <code>/</code>, ví dụ <code>/pj-status</code>.</td></tr>
+<tr><td>Skill</td><td>Lệnh gõ trong trợ lý AI, ví dụ <code>/pj-status</code>. Có công cụ dùng <code>$</code> thay cho <code>/</code>.</td></tr>
 </tbody></table>
 <h3>Bạn là ai?</h3>
 <div class="three">
@@ -107,12 +107,12 @@ details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:6
 <h3>Chuẩn bị</h3>
 <ul>
 <li><b>git</b> và <b>Python 3.8 trở lên</b>.</li>
-<li><b>Claude Code</b>, bản desktop hoặc dòng lệnh.</li>
+<li><b>Một trợ lý AI viết code</b>: Claude Code (bản desktop hoặc dòng lệnh), hoặc công cụ khác như Codex, Cursor, Copilot. Xem <a href="../template/docs/09-ai-tools.md">cách dùng từng công cụ</a>.</li>
 <li>Quyền đọc và ghi vào repo nhóm và workspace của dự án.</li>
 <li><b>Windows:</b> cài <a href="https://git-scm.com/download/win">Git for Windows</a>, chạy mọi lệnh dưới đây trong <b>Git Bash</b>. Khi cài Python, chọn “Add python.exe to PATH”. Nên bật Developer Mode.</li>
 </ul>
 <div class="cmd"><pre>git --version &amp;&amp; python3 --version &amp;&amp; claude --version</pre></div>
-<p>Trên Windows, thay <code>python3</code> bằng <code>py -3</code>. Nếu chỉ dùng Claude bản desktop thì bỏ phần <code>claude --version</code>.</p>
+<p>Trên Windows, thay <code>python3</code> bằng <code>py -3</code>. Nếu dùng Claude bản desktop hoặc công cụ khác thì bỏ phần <code>claude --version</code>.</p>
 <h3>Điền thông tin của bạn</h3>
 <p>Các lệnh bên dưới tự đổi theo. Phần màu hồng là chỗ thay bằng thông tin của bạn. Thông tin chỉ lưu trong trình duyệt này.</p>
 <form id="f">
@@ -145,7 +145,7 @@ details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:6
 <p>Nếu dự án đã có trong nhóm, bỏ qua phần này. Các lệnh từ đây đều chạy trong thư mục repo nhóm.</p>
 <ol class="steps">
 <li><h4>Tạo workspace</h4><p>Trước đó, tạo một repo trống cho workspace. Nếu repo đó đã có sẵn workspace, lệnh này tự tải về thay vì tạo mới.</p><div class="cmd"><pre>bin/aiw add --name <b data-v="p">TEN_DU_AN</b> --project "<b data-v="full">TEN_DAY_DU</b>" --code-repo <b data-v="base">TEN_REPO_CODE</b> --remote <b data-v="purl">DIA_CHI_WORKSPACE</b></pre></div><p>Nếu nhánh chính của repo code không phải <code>main</code>, thêm <code>--base-branch tên-nhánh</code>.</p></li>
-<li><h4>Điền thông tin ban đầu</h4><p>Mở thư mục <code>workspaces/<span data-v="p">TEN_DU_AN</span></code> bằng Claude Code. Nhờ AI đọc repo code và viết nháp, rồi bạn đọc lại. Chỗ còn thiếu được đánh dấu <code>&lt;…&gt;</code> hoặc <code>TODO</code>.</p>
+<li><h4>Điền thông tin ban đầu</h4><p>Mở thư mục <code>workspaces/<span data-v="p">TEN_DU_AN</span></code> bằng trợ lý AI. Nhờ AI đọc repo code và viết nháp, rồi bạn đọc lại. Chỗ còn thiếu được đánh dấu <code>&lt;…&gt;</code> hoặc <code>TODO</code>.</p>
 <table class="stack"><thead><tr><th>File trong <code>overlay/</code></th><th>Cần điền</th></tr></thead><tbody>
 <tr><td><code>.ai/TEAM.md</code></td><td>Thành viên. Cột “Git username” phải khớp với kết quả lệnh <code>git config user.name</code> trên máy từng người</td></tr>
 <tr><td><code>AGENTS.md</code>, <code>.ai/rules.md</code></td><td>Giới thiệu repo và quy tắc bắt buộc</td></tr>
@@ -160,11 +160,11 @@ details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:6
 
 <h3 id="link">D. Nối workspace vào repo code (mỗi máy một lần)</h3>
 <ol class="steps">
-<li><h4>Để git bỏ qua các file của aiw</h4><p>Chỉ có tác dụng trên máy bạn, không sửa <code>.gitignore</code> chung.</p><div class="cmd"><pre>printf '%s\n' .ai CLAUDE.md AGENTS.md .claude CLAUDE.local.md &gt;&gt; <b data-v="repo">DUONG_DAN_REPO_CODE</b>/.git/info/exclude</pre></div></li>
+<li><h4>Để git bỏ qua các file của aiw</h4><p>Chỉ có tác dụng trên máy bạn, không sửa <code>.gitignore</code> chung.</p><div class="cmd"><pre>printf '%s\n' .ai CLAUDE.md AGENTS.md .claude .agents CLAUDE.local.md &gt;&gt; <b data-v="repo">DUONG_DAN_REPO_CODE</b>/.git/info/exclude</pre></div></li>
 <li><h4>Xem trước</h4><div class="cmd"><pre>bin/aiw <b data-v="p">TEN_DU_AN</b> install <b data-v="repo">DUONG_DAN_REPO_CODE</b> --dry-run</pre></div></li>
 <li><h4>Cài</h4><div class="cmd"><pre>bin/aiw <b data-v="p">TEN_DU_AN</b> install <b data-v="repo">DUONG_DAN_REPO_CODE</b></pre></div><p>File trùng tên có sẵn được chuyển vào thư mục <code>backups/</code> của workspace, không bị xóa.</p></li>
 <li><h4>Kiểm tra</h4><div class="cmd"><pre>workspaces/<b data-v="p">TEN_DU_AN</b>/scripts/doctor.sh <b data-v="repo">DUONG_DAN_REPO_CODE</b></pre></div><p>Kết quả cần thấy: <code>0 fail</code>.</p></li>
-<li><h4>Thử với AI</h4><p>Mở repo code bằng Claude Code, đồng ý khi được hỏi về import <code>CLAUDE.md</code>, rồi hỏi: “Đọc .ai/TEAM.md và cho biết tôi là ai trong nhóm”. AI trả lời đúng tên bạn là đã xong.</p></li>
+<li><h4>Thử với AI</h4><p>Mở repo code bằng trợ lý AI (Claude Code sẽ hỏi về import <code>CLAUDE.md</code>, hãy đồng ý), rồi hỏi: “Đọc .ai/TEAM.md và cho biết tôi là ai trong nhóm”. AI trả lời đúng tên bạn là đã xong.</p></li>
 </ol>
 <p class="note">Sau khi cài, đừng di chuyển thư mục workspace. Nếu lỡ di chuyển, chạy lại lệnh cài ở bước 3.</p>
 
@@ -178,7 +178,7 @@ details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:6
 
 <section id="dung">
 <h2>Sử dụng: phần lớn chỉ là hỏi và ghi chú</h2>
-<p><span>Các lệnh bắt đầu bằng <code>/</code> được gõ trong Claude Code, mở tại repo code. <code>pj</code> là tiền tố mặc định, nhóm bạn có thể đã đổi.</span></p>
+<p><span>Các lệnh bắt đầu bằng <code>/</code> được gõ trong trợ lý AI, mở tại repo code. Công cụ không nhận lệnh thì bạn nói bằng lời, ví dụ “cho xem bảng tính năng”. <code>pj</code> là tiền tố mặc định, nhóm bạn có thể đã đổi.</span></p>
 <h3>Một ngày làm việc</h3>
 <ol class="steps">
 <li><h4>Đầu ngày: xem việc của mình</h4><div class="cmd"><pre>/pj-status</pre></div><p>Bạn có thể hỏi thêm: “Tháng này tôi còn task nào?”, “A-6 đang chờ gì?”.</p></li>
@@ -237,7 +237,7 @@ details{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:6
     ├── .aiw/                  cấu hình và phiên bản khuôn
     └── overlay/               phần được nối vào repo code
         ├── CLAUDE.md, AGENTS.md    AI đọc đầu tiên
-        ├── .claude/                skill và agent
+        ├── .claude/                skill và agent (skill có bản sao ở .agents/ cho công cụ khác)
         └── .ai/
             ├── TEAM.md             thành viên dự án
             ├── tasks/              kế hoạch, tiến độ, nhật ký

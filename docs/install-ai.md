@@ -87,7 +87,7 @@ After a **new** workspace:
 
 Ask for: the code repo path. Check that it is a git repo (`git -C <repo> rev-parse --show-toplevel`).
 
-1. Check what the code repo ignores: `git -C <repo> check-ignore -q .ai CLAUDE.md AGENTS.md .claude`. If any path is not ignored:
+1. Check what the code repo ignores: `git -C <repo> check-ignore -q .ai CLAUDE.md AGENTS.md .claude .agents`. If any path is not ignored:
    - say so;
    - offer the local, uncommitted fix: append the missing paths to `<repo>/.git/info/exclude`.
 
@@ -109,7 +109,7 @@ bash "$(bin/aiw <p> path)/scripts/doctor.sh" <repo>
 
    - Expect `result: 0 fail`. Report every `FAIL` and `WARN` line as printed.
    - The `knowledge:` line: `OK`; `WARN` (e.g. empty `repo_url`, ADR proposed too long, old verification); or `FAIL` → run `know.py check` and fix the listed lines.
-4. Tell the person what is next: open Claude Code in `<repo>` and approve the `CLAUDE.md` import the first time.
+4. Tell the person what is next: open their AI tool in `<repo>`. Claude Code: approve the `CLAUDE.md` import the first time. Another tool: `template/docs/09-ai-tools.md`.
 
 ## E — Upgrade a workspace to the knowledge layer
 

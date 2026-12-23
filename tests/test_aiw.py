@@ -629,6 +629,55 @@ class HubTest(unittest.TestCase):
         deep = self.hub / "workspaces/shop/overlay"
         self.assertIn("shop", run(["sh", str(bindir / "aiw"), "list"], deep).stdout)   # symlinked launcher, any sub-folder
 
+    def test_skills_reach_other_ai_tools_only_when_git_ignores_them(self):
+        child = self.new("demo")
+        repo = self.base / "demo-app"
+        repo.mkdir()
+        git(repo, "init", "-q")
+        exclude = repo / ".git/info/exclude"
+        exclude.write_text(".ai\nCLAUDE.md\nAGENTS.md\n.claude\n")
+        sync = str(child / "scripts/sync.sh")
+        out = run(["bash", str(child / "install.sh"), str(repo), "--no-hooks"], child).stdout
+        self.assertIn("skipped .agents/skills", out)
+        self.assertFalse((repo / ".agents").exists())          # never shows up in the code repo's git status
+        run(["bash", sync, "--check", str(repo)], child)       # and is not reported as drift
+        with open(exclude, "a") as fh:
+            fh.write(".agents\n")
+        run(["bash", sync, str(repo)], child)
+        a, c = repo / ".agents/skills", repo / ".claude/skills"
+        rel = lambda d: {p.relative_to(d).as_posix(): p.read_bytes() for p in d.rglob("*") if p.is_file()}
+        self.assertEqual(rel(a), rel(c))
+        self.assertIn("dm-build/debugging.md", rel(a))
+        self.assertEqual(run(["git", "status", "--porcelain"], repo).stdout, "")
+        # edited in the other tool's copy → collected; edited differently in both → left for a person
+        src = child / "overlay/.claude/skills"
+        self.append(a / "dm-flow/SKILL.md", "\nfrom another tool\n")
+        self.assertIn(".agents/skills/dm-flow/SKILL.md", run(["bash", sync, "--check", str(repo)], child, ok=False).stdout)
+        run(["bash", sync, "collect", str(repo)], child)
+        self.assertIn("from another tool", (src / "dm-flow/SKILL.md").read_text())
+        self.append(a / "dm-req/SKILL.md", "\none\n")
+        self.append(c / "dm-req/SKILL.md", "\ntwo\n")
+        before = (src / "dm-req/SKILL.md").read_text()
+        self.assertIn("NOT collected skills/dm-req/SKILL.md", run(["bash", sync, "collect", str(repo)], child).stdout)
+        self.assertEqual((src / "dm-req/SKILL.md").read_text(), before)
+        # a skill the workspace dropped disappears from both places
+        shutil.rmtree(src / "dm-report")
+        run(["bash", sync, str(repo)], child)
+        self.assertFalse((a / "dm-report").exists() or (c / "dm-report").exists())
+
+    def test_workspace_root_serves_every_ai_tool(self):
+        child = self.new("demo")
+        for d in (".claude", ".agents"):
+            self.assertTrue((child / d / "skills/dm-status/SKILL.md").is_file(), d)
+        self.assertIn("@AGENTS.md", (child / "CLAUDE.md").read_text())
+        self.assertIn("dm-flow", (child / "AGENTS.md").read_text())
+        self.append(self.hub / "template/AGENTS.md", "\nv2 root line\n")
+        self.append(self.hub / "template/overlay/AGENTS.md", "\nv2 repo line\n")
+        self.commit_template()
+        self.aiw("sync", "demo")
+        self.assertIn("v2 root line", (child / "AGENTS.md").read_text())                 # managed
+        self.assertNotIn("v2 repo line", (child / "overlay/AGENTS.md").read_text())      # project data
+
     def test_install_without_symlink_rights_uses_hard_links(self):
         import os
         self.new("demo")

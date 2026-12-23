@@ -27,7 +27,7 @@ tags: [adr, ai, git, install, symlink]
 ## Decision
 Option **B**.
 - Linked (symlink): `.ai/`, `CLAUDE.md`, `AGENTS.md`. A symlinked CLAUDE.md and `@import` are supported (links outside the working folder need a one-time approval).
-- Copied: agents in `.claude/agents/` and skills in `.claude/skills/`. `scripts/sync.sh` re-copies after a pull, reports drift, and has `collect` to bring local edits back to the workspace.
+- Copied: agents in `.claude/agents/` and skills in `.claude/skills/`; skills also in `.agents/skills/`, which other AI tools read. `scripts/sync.sh` re-copies after a pull, reports drift, and has `collect` to bring local edits back to the workspace.
 - The installed paths must be ignored in the code repo (`.gitignore` or `.git/info/exclude`).
 - No links to personal KBs / notes; whoever has one adds it in their own `CLAUDE.local.md`.
 

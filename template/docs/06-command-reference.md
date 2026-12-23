@@ -2,7 +2,9 @@
 
 `<ws>` = the `{{WS_NAME}}` folder, `<repo>` = the `{{CODE_REPO}}` folder (default `<ws>/../{{CODE_REPO}}`).
 
-## Commands in Claude Code
+## Commands in your AI tool
+
+Written with `/` as in Claude Code; other tools: [09](09-ai-tools.md).
 
 | Command | Open in | What it does |
 |---|---|---|
@@ -17,6 +19,7 @@
 | `/{{PREFIX}}-build F<NNN>-n` · `-test` · `-review` | repo | Stages 03 · 04 · 05 (hard gate): implement one task, AC → test report, review + security report |
 | `/{{PREFIX}}-ship` · `-learn` | repo or workspace | Stages 06 (hard gate) · 07: CHANGELOG + go / no-go, retro + knowledge updates |
 | "use the code-reviewer agent to review the diff" | repo | Reviews the diff against `.ai/rules.md` (report only) |
+| "use the evidence-checker agent, mode spec, on F012" / "mode finding, on R-1" | repo | Checks each AC against the code / whether a finding is real (report only) |
 | "use the security-reviewer agent on the diff" | repo | Security review (report only) |
 
 ## Workspace scripts

@@ -4,13 +4,13 @@ Two ways to know the status, no code reading needed:
 
 | Way | When | Needs |
 |---|---|---|
-| **Ask the AI** (`/{{PREFIX}}-status`) | You want a summary, a weekly report, a draft for the client | Claude Code (desktop app) + the `{{WS_NAME}}` folder |
+| **Ask the AI** (`/{{PREFIX}}-status`) | You want a summary, a weekly report, a draft for the client | Claude Code (desktop app) or another AI tool ([09](09-ai-tools.md)) + the `{{WS_NAME}}` folder |
 | **Read files on the remote** | **Weekly reports** (`overlay/.ai/reports/weekly/`, newest at the end of the list); task table (`overlay/.ai/tasks/{{TRACK}}/progress.md`), plan (`plan.md`), task timelines (`log/<TASK>.md`) | Read access to the workspace repo |
 
 ## One-time setup (~5 minutes)
 
 1. Get the workspace: `git clone {{WS_REMOTE}} {{WS_NAME}}`.
-2. Open the Claude desktop app → **Code** tab → choose the `{{WS_NAME}}` folder.
+2. Open the `{{WS_NAME}}` folder in your AI tool. Claude desktop app: **Code** tab → choose the folder.
 3. Type `/{{PREFIX}}-status`. No code repo needed.
 
 ## Asking the AI

@@ -20,7 +20,7 @@ status: active
 | 02 | PLAN | **hard gate** | Check the spec is clear enough for FE, BE and QA; agree the contract; split into ordered tasks | `CONTRACT.md` · `PLAN.md` + task rows in `progress.md` | `/{{PREFIX}}-plan` | Tech Lead |
 | 03 | BUILD | gate | AI implements the approved plan task by task; every change states its source (task + AC) | build status = the feature's task rows in `progress.md` + `log/<TASK>.md` | `/{{PREFIX}}-build` | Dev |
 | 04 | TEST | gate | Every AC has a matching test with a real result — no AC left out | `TEST-REPORT.md` | `/{{PREFIX}}-test` | QA / Dev |
-| 05 | REVIEW | **hard gate** | Check against the spec, adversarial review, security check (Opus `security-reviewer` only when risk / sensitive area — skill §3); every finding has a clear verdict | `REVIEW-REPORT.md` | `/{{PREFIX}}-review` | Reviewer (not the author) |
+| 05 | REVIEW | **hard gate** | Check against the spec, adversarial review, security check (`security-reviewer`, strongest model, only when risk / sensitive area — skill §3); every finding has a clear verdict | `REVIEW-REPORT.md` | `/{{PREFIX}}-review` | Reviewer (not the author) |
 | 06 | SHIP | **hard gate** | Verify every gate passed, summarise the change. **A person decides the release** | entry in `.ai/CHANGELOG.md` | `/{{PREFIX}}-ship` | CTL / PM |
 | 07 | LEARN | gate | Retro is mandatory. Business and system lessons go back into project knowledge | `RETRO.md` + updates to `knowledge/` (documents, ADRs), `memory/facts.md`, `rules.md` | `/{{PREFIX}}-learn` | Feature owner |
 
@@ -45,13 +45,13 @@ Rules:
 | Stage | Automatic checks (`flow.py check`) | Human judgement |
 |---|---|---|
 | 00 Requirement | `REQ-<NNN>.md` exists; "Verbatim request" not empty; `Client confirmed: yes` | Is it really what the client said (no paraphrase)? |
-| 01 Define | `SPEC.md` has no `<…>` / `TODO` placeholders; ≥1 `**AC-n**`; risk `Level: low\|medium\|high`; no unchecked item under "Open questions"; links the REQ when one exists | Each AC is testable (Given / When / Then, observable result); scope / out-of-scope clear |
-| 02 Plan | `CONTRACT.md` + `PLAN.md` without placeholders; ≥1 task `F<NNN>-n`; every AC of SPEC appears in PLAN; every task has a row in `progress.md`; all "Readiness" boxes ticked (FE / BE / QA) | Order and dependencies make sense; estimates agreed by the people doing them; high risk has a mitigation |
-| 03 Build | Every task of the feature in `progress.md` is ✅ or ⛔, at least one ✅ | PRs merged / reviewed per DoD (`context/02-team/definition-of-done.md`) |
-| 04 Test | `TEST-REPORT.md` has a row for **every** AC of SPEC, all `PASS` (a `FAIL` or `NOT RUN` blocks; only a person may waive `NOT RUN` with a reason) | Tests really exercise the AC; evidence is real output |
-| 05 Review | `REVIEW-REPORT.md` without placeholders; every AC `met` in "Spec compliance"; "Security" section filled; every finding has a verdict; no `must` finding left other than `Fixed` / `False positive` | Adversarial: what breaks it, what was not asked but matters |
-| 06 Ship | Gates 01–05 passed (Plan, Review approved); `.ai/CHANGELOG.md` has an entry with the feature ID | Go / no-go, release window, rollback path, client communication |
-| 07 Learn | `RETRO.md` without placeholders; "Knowledge updates" lists ≥1 item (or `none — <reason>`) | Lessons are specific and stored where the AI will find them next time |
+| 01 Define | `SPEC.md` has no `<…>` / `TODO` placeholders; ≥1 `**AC-n**`; risk `Level: low\|medium\|high`; no unchecked item under "Open questions"; links the REQ when one exists | Each AC is testable (Given / When / Then, observable result); scope / out-of-scope clear; gaps asked with a recommended answer, never filled silently |
+| 02 Plan | `CONTRACT.md` + `PLAN.md` without placeholders; ≥1 task `F<NNN>-n`; every AC of SPEC appears in PLAN; every task has a row in `progress.md`; all "Readiness" boxes ticked (FE / BE / QA) | SPEC, CONTRACT and PLAN do not contradict each other; order and dependencies make sense; release and rollback (PLAN §6) realistic; estimates agreed by the people doing them; high risk has a mitigation |
+| 03 Build | Every task of the feature in `progress.md` is ✅ or ⛔, at least one ✅ | PRs merged / reviewed per DoD (`context/02-team/definition-of-done.md`); each test was seen failing before the code, or the reason why not is stated |
+| 04 Test | `TEST-REPORT.md` has a row for **every** AC of SPEC, all `PASS` (a `FAIL` or `NOT RUN` blocks; only a person may waive `NOT RUN` with a reason); every `PASS` has evidence (empty or just "ok" blocks) | Tests really exercise the AC; evidence is real output |
+| 05 Review | `REVIEW-REPORT.md` without placeholders; every AC `met` in "Spec compliance", with where; "Security" section filled; every finding has a verdict; no `must` finding left other than `Fixed` / `False positive`, each with a note (commit / reason) | Adversarial: what breaks it, what was not asked but matters. ACs and `must` findings are checked by an agent that did not see the code being written (`evidence-checker`) |
+| 06 Ship | Gates 01–05 passed (Plan, Review approved); `.ai/CHANGELOG.md` has an entry with the feature ID | Go / no-go, release window, rollback path and trigger, who watches, client communication |
+| 07 Learn | `RETRO.md` without placeholders; "Knowledge updates" lists ≥1 item (or `none — <reason>`) | Lessons are specific; a test / lint rule / CI check when a machine can catch it, otherwise stored where the AI will find them next time |
 
 ## 4. Traceability (every change states its source)
 
