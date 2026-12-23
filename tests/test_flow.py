@@ -212,6 +212,33 @@ class FlowTest(unittest.TestCase):
         self.assertIn("not in TEAM.md", self.flow("gate", "F001", "--result", "PASS", "--by", "Zed", ok=False).stderr)
         self.assertEqual(self.state()["stage"], "requirement")
 
+    def test_no_readable_member_list_blocks_every_gate(self):
+        """A renamed / translated heading or a missing TEAM.md must not turn the approver check off."""
+        self.flow("new", "X", "--owner", "Chi", "--req", ok=True)
+        self.confirm_req()
+        team = self.ai / "TEAM.md"
+        original = team.read_text(encoding="utf-8")
+        before = (self.feature_dir() / "STATE.md").read_text(encoding="utf-8")
+        for case, text in {"heading": original.replace("## 2. Members & roles", "## 2. Thành viên & vai trò"),
+                           "empty table": re.sub(r"^\| (An|Binh|Chi) .*\n", "", original, flags=re.M),
+                           "no file": None}.items():
+            with self.subTest(case):
+                self.assertNotEqual(text, original)
+                team.unlink() if text is None else team.write_text(text, encoding="utf-8")
+                for by in ("Zed", "Chi"):
+                    r = self.flow("gate", "F001", "--result", "PASS", "--by", by, ok=False)
+                    self.assertIn("no members found in TEAM.md", r.stderr)
+                self.assertEqual((self.feature_dir() / "STATE.md").read_text(encoding="utf-8"), before)
+        team.write_text(original, encoding="utf-8")
+        self.flow("gate", "F001", "--result", "PASS", "--by", "Chi", ok=True)
+
+    def test_translated_table_header_is_not_a_member(self):
+        self.flow("new", "X", "--owner", "Chi", "--req", ok=True)
+        self.confirm_req()
+        self.replace(self.ai / "TEAM.md", "| Name  |", "| Tên   |")
+        self.assertIn("not in TEAM.md", self.flow("gate", "F001", "--result", "PASS", "--by", "Tên", ok=False).stderr)
+        self.flow("gate", "F001", "--result", "PASS", "--by", "Chi", ok=True)
+
     def test_hard_gate_needs_approved(self):
         self.to_stage("plan")
         self.write("CONTRACT.md", "# CONTRACT\nN/A — none\n")
